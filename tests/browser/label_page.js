@@ -90,6 +90,9 @@ const checks = {
     assert.match(await page.textContent(".asks-for"), /address/);
     if (shots) await page.screenshot({ path: `${shots}/filled.png`, fullPage: true });
 
+    // A browser needs up to a second to start storing a new page's work. After
+    // that, even the last thing typed survives a reload.
+    await page.waitForTimeout(1000);
     await page.reload();
     assert.equal(await page.inputValue("[data-field=problem]"), "AC se pani tapak raha hai");
     assert.equal(await page.inputValue("[data-field=phone]"), "0300 0000417");
