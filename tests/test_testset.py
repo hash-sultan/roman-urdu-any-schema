@@ -10,7 +10,7 @@ import testset
 from cards import Card, load_cards
 from helpers import FIXTURES, REPAIR, ROOT
 from score import score_files
-from testset import agreement, build, changed_files, complete_answer, lock, read_labels
+from testset import agreement, build, build_dev, changed_files, complete_answer, lock, read_labels
 
 SCHEMAS = FIXTURES / "schemas"
 PACK_CARDS = [
@@ -199,6 +199,39 @@ def test_test_a_may_be_cut_but_test_b_may_not(tmp_path):
     (folder / "data" / "labels" / "pack-09.json").unlink()
     with pytest.raises(ValueError, match="9"):
         build(folder)
+
+
+def test_the_development_set_can_be_built_alone(tmp_path):
+    folder = project(tmp_path, packs=[1, 2, 3], compared=False)
+    assert build_dev(folder) == 60
+    assert count_rows(folder / "data" / "dev.jsonl") == 60
+    assert not (folder / "data" / "test_b.jsonl").exists()
+
+
+def test_the_development_set_needs_all_its_packs(tmp_path):
+    with pytest.raises(ValueError, match="pack 3"):
+        build_dev(project(tmp_path, packs=[1, 2], compared=False))
+
+
+def test_dev_and_build_write_the_same_rows(tmp_path):
+    folder = project(tmp_path)
+    build_dev(folder)
+    alone = (folder / "data" / "dev.jsonl").read_bytes()
+    build(folder)
+    assert (folder / "data" / "dev.jsonl").read_bytes() == alone
+
+
+def test_the_development_set_can_be_corrected_after_locking(tmp_path):
+    folder = project(tmp_path)
+    lock(folder)
+    assert build_dev(folder) == 60
+    assert changed_files(folder) == []
+
+
+def test_dev_command(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(testset, "ROOT", project(tmp_path, packs=[1, 2, 3], compared=False))
+    testset.main(["dev"])
+    assert "60 messages" in capsys.readouterr().out
 
 
 def test_nobody_writes_more_than_three_packs(tmp_path):

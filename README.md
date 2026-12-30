@@ -47,7 +47,15 @@ Add `--compare-to FILE` to compare with another system's outputs, and `--save FI
 python src/testset.py check
 ```
 
-`check` looks for mistakes, and works with only some of the packs done. When everything is labelled, run these in order:
+`check` looks for mistakes, and works with only some of the packs done.
+
+```bash
+python src/testset.py dev
+```
+
+`dev` writes the development set, `data/dev.jsonl`. It needs only packs 1 to 3, and you can run it again after correcting a label.
+
+When everything is labelled, run these in order:
 
 ```bash
 python src/testset.py agreement
