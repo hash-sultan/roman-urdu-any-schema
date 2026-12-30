@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label messages</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --page: light-dark(#f6f7f5, #161917);
+    --card: light-dark(#ffffff, #1f2421);
+    --text: light-dark(#1c211e, #e8ece9);
+    --quiet: light-dark(#5a645e, #a3aea7);
+    --line: light-dark(#d5dbd7, #3a433d);
+    --main: light-dark(#14633f, #7fd1a5);
+    --on-main: light-dark(#ffffff, #10261b);
+    --tint: light-dark(#e4f1ea, #213a2d);
+    --warn: light-dark(#a3310f, #ffab8f);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 60rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+  h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+  h2 { font-size: 1.1rem; margin: 0; }
+  p { margin: 0; }
+  [hidden] { display: none !important; }
+  .stack { display: grid; gap: 1rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+  .quiet { color: var(--quiet); }
+  .warning { color: var(--warn); font-size: .9rem; }
+  .fields .warning { margin-top: .4rem; }
+  .warning:empty { display: none; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: .5rem; padding: 1.25rem; }
+  label, legend { font-weight: 600; }
+  legend { padding: 0; }
+  label.choice { font-weight: 400; display: inline-flex; gap: .4rem; align-items: center; min-height: 2.5rem; }
+  fieldset { border: 0; margin: 0; padding: 0; }
+  input[type=text], select, textarea {
+    display: block; width: 100%; margin-top: .25rem; padding: .55rem .65rem; font: inherit;
+    color: inherit; background: var(--page); border: 1px solid var(--line); border-radius: .35rem;
+  }
+  textarea { min-height: 14rem; }
+  button { font: inherit; padding: .55rem .9rem; border-radius: .35rem; border: 1px solid var(--line); background: var(--card); color: inherit; cursor: pointer; }
+  button.main { background: var(--main); border-color: var(--main); color: var(--on-main); font-weight: 600; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--main); outline-offset: 2px; }
+  #messages { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr)); gap: .4rem; }
+  #messages button { padding: .4rem 0; }
+  #messages .done { background: var(--tint); color: var(--main); font-weight: 600; }
+  #messages [aria-current=true] { border-color: var(--main); box-shadow: inset 0 0 0 1px var(--main); }
+  #message { font-size: 1.25rem; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--tint); border-radius: .5rem; padding: 1rem 1.25rem; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 1rem; align-items: start; }
+  .fields > .list { grid-column: 1 / -1; }
+  .item { border-top: 1px solid var(--line); padding: .75rem 0; }
+  .hint { font-weight: 400; color: var(--quiet); font-size: .9rem; }
+  #preview li { white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: .5rem; }
+  #preview ol { padding-left: 2rem; }
+</style>
+</head>
+<body>
+<main>
+
+<section id="start" class="stack">
+  <h1>Label messages</h1>
+  <p class="quiet">Everything stays on this computer. Keep the labelling guide open beside this page.</p>
+  <div id="setup" class="panel stack">
+    <div class="fields">
+      <div><label for="pack">Pack</label><select id="pack"></select></div>
+      <div><label for="writer">Writer's code <span class="hint">such as w3, never a name</span></label><input type="text" id="writer" autocomplete="off"></div>
+    </div>
+    <fieldset class="row"><legend>Who is labelling?</legend>
+      <label class="choice"><input type="radio" name="labeller" value="first" checked> First labeller</label>
+      <label class="choice"><input type="radio" name="labeller" value="second"> Second labeller</label>
+    </fieldset>
+    <div>
+      <label for="reply">The writer's reply <span class="hint">paste all 20 messages, each starting with its number and a full stop</span></label>
+      <textarea id="reply"></textarea>
+    </div>
+    <p id="start-error" class="warning" role="alert"></p>
+    <div class="row">
+      <button id="split" class="main">Split into messages</button>
+      <button id="resume" hidden>Continue saved work on this pack</button>
+    </div>
+    <div><label for="open">Or open a file you downloaded earlier</label><br><input type="file" id="open" accept=".json"></div>
+  </div>
+  <div id="preview" class="panel stack" hidden>
+    <h2>Check that these 20 messages are split correctly</h2>
+    <p class="quiet">If anything extra got in, such as "done" or a real name, go back and delete it.</p>
+    <ol></ol>
+    <div class="row"><button id="confirm" class="main">Start labelling</button><button id="back-to-edit">Go back and edit</button></div>
+  </div>
+</section>
+
+<section id="work" class="stack" hidden>
+  <div class="row" style="justify-content: space-between">
+    <h1 id="title" style="margin: 0"></h1>
+    <div class="row">
+      <button id="to-start">Change pack</button>
+      <button id="backup">Save a backup</button>
+      <button id="download" class="main">Download finished pack</button>
+    </div>
+  </div>
+  <p id="progress" class="quiet" role="status"></p>
+  <nav id="messages" aria-label="Messages"></nav>
+  <div class="panel stack">
+    <h2 id="business"></h2>
+    <p id="message" lang="ur-Latn"></p>
+    <div id="answers" class="stack"></div>
+    <p id="done-error" class="warning" role="alert"></p>
+    <div class="row">
+      <button id="done" class="main">Mark as done and go on</button>
+      <button id="add-answer">Add another fair answer</button>
+    </div>
+  </div>
+</section>
+
+</main>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+"use strict";
+// The Python code in testset.py checks every label again. The checks here only
+// help you notice a mistake while the message is still in front of you.
+
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const $ = (selector) => document.querySelector(selector);
+
+// What we're working on:
+// {pack, writer, labeller, current, messages: [{id, message, done, answers: [{is_request, data}]}]}
+// "data" holds exactly what was typed. It's turned into real values on download.
+let state = null;
+let split = null;
+
+const pad = (number) => String(number).padStart(2, "0");
+const storageKey = (pack, labeller) => `labels-${pad(pack)}-${labeller}`;
+const readable = (name) => name.replaceAll("_", " ");
+const labeller = () => $("input[name=labeller]:checked").value;
+const schemaOf = (index) => DATA.schemas[DATA.packs[state.pack][index].schema];
+
+function save() {
+  localStorage.setItem(storageKey(state.pack, state.labeller), JSON.stringify(state));
+  localStorage.setItem("last", storageKey(state.pack, state.labeller));
+}
+
+// ---------- Splitting the writer's reply ----------
+
+function splitReply(text) {
+  const lines = text
+    .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, "") // invisible marks WhatsApp adds
+    .split(/\r?\n/)
+    // Copying several messages adds "[10:15 pm, 30/12/2026] Name: " to each one.
+    .map((line) => line.replace(/^\s*\[[^\]]*\d:\d\d[^\]]*\]\s*[^:]+:\s?/, ""))
+    .map((line) => line.replace(/^\s*\d[\d/.-]*,\s*\d+:\d\d[^-]*-\s*[^:]+:\s?/, ""));
+
+  const messages = [];
+  for (const line of lines) {
+    // "1.5 kilo" at the start of a line is part of a message, not message 1.
+    const start = line.match(/^\s*(\d{1,3})\s*[.)](?!\d)\s*(.*)$/);
+    if (start) {
+      if (Number(start[1]) !== messages.length + 1) {
+        throw new Error(`Message ${messages.length + 1} is missing or out of order. The next number found is ${start[1]}.`);
+      }
+      messages.push(start[2]);
+    } else if (messages.length && line.trim()) {
+      messages[messages.length - 1] += "\n" + line.trim();
+    }
+  }
+  if (messages.length !== 20) throw new Error(`Found ${messages.length} messages, not 20. Message ${messages.length + 1} is missing.`);
+  const empty = messages.findIndex((message) => !message.trim());
+  if (empty >= 0) throw new Error(`Message ${empty + 1} is empty.`);
+  return messages.map((message) => message.trim());
+}
+
+// ---------- Checking what was typed ----------
+
+const clean = (text) => text.trim().split(/\s+/).join(" ").toLowerCase().replace(/^[ .,!?;:'"()]+|[ .,!?;:'"()]+$/g, "");
+
+function isCopied(text, message) {
+  const part = clean(text);
+  if (!part) return false;
+  const kind = (character) => /\p{Nd}/u.test(character) ? "\\p{Nd}" : /\p{L}/u.test(character) ? "\\p{L}" : "(?!)";
+  const literal = part.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+  return new RegExp(`(?<!${kind(part[0])})${literal}(?!${kind(part.at(-1))})`, "u").test(clean(message));
+}
+
+function warningFor(field, value, message) {
+  if (!value.trim()) return "";
+  if (field.type === "number" && toNumber(value) === null) return "Write the number in digits, such as 1500 or 2.5.";
+  if (field.type === "text" && !isCopied(value, message)) return "This is not in the message. Copy it exactly as written.";
+  return "";
+}
+
+function toNumber(text) {
+  const digits = text.trim().replace(/,(?=\d{2,3}(\D|$))/g, "");
+  return /^\d+(\.\d+)?$/.test(digits) ? Number(digits) : null;
+}
+
+function toValue(field, value) {
+  if (field.type === "list") {
+    const items = value
+      .map((item) => Object.fromEntries(Object.entries(field.items).map(([name, part]) => [name, toValue(part, item[name])])))
+      .filter((item) => Object.values(item).some((part) => part !== null));
+    return items.length ? items : null;
+  }
+  if (!value.trim()) return null;
+  return field.type === "number" ? toNumber(value) : value.trim();
+}
+
+function problemsWith(index) {
+  const { message, answers } = state.messages[index];
+  for (const answer of answers) {
+    if (answer.is_request === null) return "Say whether this is a request.";
+    if (!answer.is_request) continue;
+    for (const [name, field] of Object.entries(schemaOf(index))) {
+      const parts = field.type === "list"
+        ? answer.data[name].flatMap((item) => Object.entries(field.items).map(([part, itemField]) => [itemField, item[part]]))
+        : [[field, answer.data[name]]];
+      if (parts.some(([part, value]) => warningFor(part, value, message))) return `Fix the warning under "${readable(name)}" first.`;
+    }
+  }
+  return "";
+}
+
+// ---------- Building the form ----------
+
+const blank = (field) => field.type === "list" ? [] : "";
+const blankAnswer = (schema) => ({
+  is_request: null,
+  data: Object.fromEntries(Object.entries(schema).map(([name, field]) => [name, blank(field)])),
+});
+
+function element(tag, attributes = {}, ...children) {
+  const made = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) {
+    if (name.startsWith("on")) made.addEventListener(name.slice(2), value);
+    else if (value !== false) made.setAttribute(name, value === true ? "" : value);
+  }
+  made.append(...children);
+  return made;
+}
+
+function changed() {
+  state.messages[state.current].done = false;
+  $("#done-error").textContent = "";
+  save();
+  showProgress();
+}
+
+let nextId = 0;
+
+function inputFor(field, path, holder, key, hint, refresh) {
+  const id = `field-${nextId++}`;
+  const { message } = state.messages[state.current];
+  const warning = element("p", { class: "warning", "data-warning": path, id: `${id}-warning` });
+  const show = () => { warning.textContent = warningFor(field, holder[key], message); };
+  const attributes = {
+    id, "data-field": path, "aria-describedby": `${id}-warning`,
+    oninput: (event) => { holder[key] = event.target.value; show(); changed(); refresh(); },
+  };
+  const input = field.type === "choice"
+    ? element("select", attributes, element("option", { value: "" }, "(empty)"),
+        ...field.options.map((option) => element("option", { value: option }, option)))
+    : element("input", { ...attributes, type: "text", autocomplete: "off", inputmode: field.type === "number" ? "decimal" : "text" });
+  input.value = holder[key];
+  show();
+  return element("div", {}, element("label", { for: id }, readable(key), " ", element("span", { class: "hint" }, hint)), input, warning);
+}
+
+function listFor(name, field, answer, refresh) {
+  const items = answer.data[name];
+  const rows = items.map((item, index) => element("div", { class: "item stack" },
+    element("div", { class: "fields" }, ...Object.entries(field.items).map(([part, itemField]) =>
+      inputFor(itemField, `${name}.${index}.${part}`, item, part, itemField.type, refresh))),
+    element("div", {}, element("button", { type: "button", onclick: () => { items.splice(index, 1); changed(); showMessage(); } }, "Remove this item"))));
+  const add = () => {
+    items.push(Object.fromEntries(Object.keys(field.items).map((part) => [part, ""])));
+    changed();
+    showMessage();
+  };
+  return element("div", { class: "list" },
+    element("label", {}, readable(name), " ", element("span", { class: "hint" }, `list${field.required ? ", required" : ""}`)),
+    ...rows, element("div", {}, element("button", { type: "button", onclick: add }, "Add an item")));
+}
+
+function answerForm(answer, number, schema) {
+  const { answers } = state.messages[state.current];
+  const asksFor = element("p", { class: "asks-for quiet" });
+  const refresh = () => {
+    const missing = Object.entries(schema).filter(([name, field]) => field.required && toValue(field, answer.data[name]) === null);
+    asksFor.textContent = missing.length
+      ? `The right reply is to ask for: ${missing.map(([name]) => readable(name)).join(", ")}.`
+      : "Nothing required is missing.";
+  };
+  const option = (value, text) => element("label", { class: "choice" },
+    element("input", {
+      type: "radio", name: `request-${number}`, checked: answer.is_request === value,
+      onchange: () => { answer.is_request = value; changed(); showMessage(); },
+    }), text);
+  const form = element("div", { class: "stack" });
+  if (answers.length > 1) {
+    form.append(element("div", { class: "row" }, element("h2", {}, `Fair answer ${number + 1}`),
+      element("button", { type: "button", onclick: () => { answers.splice(number, 1); changed(); showMessage(); } }, "Remove this answer")));
+  }
+  form.append(element("fieldset", { class: "row" }, element("legend", {}, "Is this a request?"),
+    option(true, "Yes, they want something"), option(false, "No, it isn't a request")));
+  if (answer.is_request) {
+    refresh();
+    form.append(element("div", { class: "fields" }, ...Object.entries(schema).map(([name, field]) =>
+      field.type === "list" ? listFor(name, field, answer, refresh)
+        : inputFor(field, name, answer.data, name, field.required ? `${field.type}, required` : field.type, refresh))), asksFor);
+  }
+  return form;
+}
+
+// ---------- Showing the page ----------
+
+function showProgress() {
+  const finished = state.messages.filter((message) => message.done).length;
+  $("#progress").textContent = `${finished} of 20 done. Your work is saved in this browser as you type.`;
+  $("#download").disabled = finished < state.messages.length;
+  $("#messages").replaceChildren(...state.messages.map((message, index) => element("button", {
+    type: "button", class: message.done ? "done" : "", "aria-current": String(index === state.current),
+    "aria-label": `Message ${index + 1}${message.done ? ", done" : ""}`,
+    onclick: () => { state.current = index; save(); showMessage(); },
+  }, message.done ? `${index + 1} ✓` : String(index + 1))));
+}
+
+function showMessage() {
+  const { message, answers } = state.messages[state.current];
+  const schema = schemaOf(state.current);
+  $("#start").hidden = true;
+  $("#work").hidden = false;
+  $("#title").textContent = `Pack ${state.pack}, writer ${state.writer}${state.labeller === "second" ? ", second labeller" : ""}`;
+  $("#business").textContent = `Message ${state.current + 1}, sent to ${DATA.packs[state.pack][state.current].business}`;
+  $("#message").textContent = message;
+  $("#done-error").textContent = "";
+  $("#answers").replaceChildren(...answers.map((answer, number) => answerForm(answer, number, schema)));
+  showProgress();
+}
+
+function showStart() {
+  $("#work").hidden = true;
+  $("#start").hidden = false;
+  $("#setup").hidden = false;
+  $("#preview").hidden = true;
+  $("#start-error").textContent = "";
+  $("#reply").value = "";
+  offerResume();
+}
+
+function offerResume() {
+  $("#resume").hidden = !localStorage.getItem(storageKey($("#pack").value, labeller()));
+}
+
+function use(newState) {
+  state = newState;
+  $("#pack").value = state.pack;
+  $(`input[name=labeller][value=${state.labeller}]`).checked = true;
+  save();
+  showMessage();
+}
+
+// ---------- Files ----------
+
+function exportFile() {
+  const { pack, writer, labeller, messages } = state;
+  return {
+    pack, writer, labeller,
+    messages: messages.map(({ id, message, answers }, index) => ({
+      id, message,
+      answers: answers.map((answer) => ({
+        is_request: answer.is_request,
+        data: Object.fromEntries(Object.entries(schemaOf(index)).map(([name, field]) =>
+          [name, answer.is_request ? toValue(field, answer.data[name]) : null])),
+      })),
+    })),
+  };
+}
+
+function importFile(file) {
+  if (file.backup) return file.backup;
+  const cards = DATA.packs[file.pack];
+  const toText = (field, value) => field.type === "list"
+    ? (value ?? []).map((item) => Object.fromEntries(Object.entries(field.items).map(([name, part]) => [name, toText(part, item[name])])))
+    : value === null ? "" : String(value);
+  return {
+    pack: file.pack, writer: file.writer, labeller: file.labeller, current: 0,
+    messages: file.messages.map(({ id, message, answers }, index) => ({
+      id, message, done: true,
+      answers: answers.map((answer) => ({
+        is_request: answer.is_request,
+        data: Object.fromEntries(Object.entries(DATA.schemas[cards[index].schema]).map(([name, field]) => [name, toText(field, answer.data[name])])),
+      })),
+    })),
+  };
+}
+
+function downloadFile(name, contents) {
+  const link = element("a", {
+    download: name,
+    href: URL.createObjectURL(new Blob([JSON.stringify(contents, null, 2) + "\n"], { type: "application/json" })),
+  });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+const fileName = (ending) => `pack-${pad(state.pack)}${state.labeller === "second" ? "-second" : ""}${ending}.json`;
+
+// ---------- Buttons ----------
+
+$("#pack").append(...Object.keys(DATA.packs).map((pack) => element("option", { value: pack }, `Pack ${pack}`)));
+$("#pack").addEventListener("change", offerResume);
+document.querySelectorAll("input[name=labeller]").forEach((input) => input.addEventListener("change", offerResume));
+
+$("#split").addEventListener("click", () => {
+  $("#start-error").textContent = "";
+  try {
+    if (!/^w\d+$/.test($("#writer").value.trim())) throw new Error("Enter the writer's code, such as w3. Never use a name.");
+    split = splitReply($("#reply").value);
+  } catch (error) {
+    $("#start-error").textContent = error.message;
+    return;
+  }
+  $("#preview ol").replaceChildren(...split.map((message) => element("li", {}, message)));
+  $("#setup").hidden = true;
+  $("#preview").hidden = false;
+});
+$("#back-to-edit").addEventListener("click", () => { $("#preview").hidden = true; $("#setup").hidden = false; });
+
+$("#confirm").addEventListener("click", () => {
+  const pack = Number($("#pack").value);
+  if (localStorage.getItem(storageKey(pack, labeller())) &&
+      !confirm("There is saved work on this pack in this browser. Replace it?")) return;
+  use({
+    pack, writer: $("#writer").value.trim(), labeller: labeller(), current: 0,
+    messages: DATA.packs[pack].map((card, index) => ({
+      id: card.id, message: split[index], done: false, answers: [blankAnswer(DATA.schemas[card.schema])],
+    })),
+  });
+});
+
+$("#resume").addEventListener("click", () => use(JSON.parse(localStorage.getItem(storageKey($("#pack").value, labeller())))));
+$("#to-start").addEventListener("click", () => { localStorage.removeItem("last"); showStart(); });
+
+$("#open").addEventListener("change", async (event) => {
+  try {
+    use(importFile(JSON.parse(await event.target.files[0].text())));
+  } catch {
+    $("#start-error").textContent = "This file can't be opened. Choose a pack file that this page made.";
+  }
+  event.target.value = "";
+});
+
+$("#add-answer").addEventListener("click", () => {
+  const { answers } = state.messages[state.current];
+  answers.push(structuredClone(answers.at(-1)));
+  changed();
+  showMessage();
+});
+
+$("#done").addEventListener("click", () => {
+  const problem = problemsWith(state.current);
+  if (problem) { $("#done-error").textContent = problem; return; }
+  state.messages[state.current].done = true;
+  const next = state.messages.findIndex((message) => !message.done);
+  if (next >= 0) state.current = next;
+  save();
+  showMessage();
+  $("#title").scrollIntoView({ block: "nearest" });
+});
+
+$("#backup").addEventListener("click", () => downloadFile(fileName("-backup"), { backup: state }));
+$("#download").addEventListener("click", () => downloadFile(fileName(""), exportFile()));
+
+const last = localStorage.getItem("last");
+if (last && localStorage.getItem(last)) use(JSON.parse(localStorage.getItem(last)));
+else offerResume();
+</script>
+</body>
+</html>
