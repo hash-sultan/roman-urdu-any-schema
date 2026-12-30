@@ -1,0 +1,6 @@
+{
+  "device": {"type": "text", "required": true},
+  "problem": {"type": "text", "required": true},
+  "budget": {"type": "number", "required": false},
+  "phone": {"type": "text", "required": true}
+}
