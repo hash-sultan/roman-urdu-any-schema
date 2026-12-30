@@ -27,7 +27,7 @@ class MessageScore:
     status_right: bool
     field_right: dict[str, bool]
     is_request: bool              # False for greetings and spam
-    should_be_empty: int          # fields the customer never mentioned...
+    should_be_empty: int          # values the customer never mentioned...
     invented: int                 # ...and how many of those the model filled in
     missing_expected: int         # fields the model should have asked about...
     missing_caught: int           # ...and how many of those it listed
@@ -35,10 +35,12 @@ class MessageScore:
 
 
 def is_empty(value: object) -> bool:
-    """True for null, an empty list, or text with nothing in it. Zero is a real value."""
+    """True for null, blank text, or a list with nothing in it. Zero is a real value."""
     if isinstance(value, str):
         return not clean_text(value)
-    return value is None or value == []
+    if isinstance(value, list):
+        return all(is_empty(part) for item in value for part in item.values())
+    return value is None
 
 
 def same_value(field: dict, expected: object, actual: object) -> bool:
@@ -54,12 +56,17 @@ def _comparable(field: dict, value: object) -> object:
         return clean_text(value)
     if field["type"] == "list":
         # Counter ignores order but notices repeats: two burgers are not one.
-        return Counter(
-            tuple(_comparable(item_field, item[name])
-                  for name, item_field in field["items"].items())
-            for item in value
-        )
+        return Counter(_comparable_items(field, value))
     return value
+
+
+def _comparable_items(field: dict, items: list[dict]) -> list[tuple]:
+    """Each item as a tuple of its values, leaving out items with nothing in them."""
+    return [
+        tuple(_comparable(item_field, item[name]) for name, item_field in field["items"].items())
+        for item in items
+        if not is_empty([item])
+    ]
 
 
 def score_message(schema: dict, accepted: list[dict], output: str) -> MessageScore:
@@ -83,13 +90,18 @@ def _read_answer(schema: dict, output: str) -> dict | None:
 
 
 def _score_against(schema: dict, expected: dict, answer: dict | None) -> MessageScore:
-    empty_fields = [name for name in schema if is_empty(expected["data"][name])]
     should_ask = set(expected["missing"])
+
+    should_be_empty = invented = 0
+    for name, field in schema.items():
+        actual = answer["data"][name] if answer else None
+        blanks, filled = _count_invented(field, expected["data"][name], actual)
+        should_be_empty += blanks
+        invented += filled
 
     if answer is None:
         field_right = dict.fromkeys(schema, False)
         status_right = False
-        invented = 0
         asked = set()
     else:
         field_right = {
@@ -97,7 +109,6 @@ def _score_against(schema: dict, expected: dict, answer: dict | None) -> Message
             for name, field in schema.items()
         }
         status_right = answer["status"] == expected["status"]
-        invented = sum(not is_empty(answer["data"][name]) for name in empty_fields)
         asked = set(answer["missing"])
 
     return MessageScore(
@@ -106,12 +117,40 @@ def _score_against(schema: dict, expected: dict, answer: dict | None) -> Message
         status_right=status_right,
         field_right=field_right,
         is_request=expected["status"] != "not_a_request",
-        should_be_empty=len(empty_fields),
+        should_be_empty=should_be_empty,
         invented=invented,
         missing_expected=len(should_ask),
         missing_caught=len(asked & should_ask),
         missing_flagged_wrongly=len(asked - should_ask),
     )
+
+
+def _count_invented(field: dict, expected: object, actual: object) -> tuple[int, int]:
+    """How many values in this field should be empty, and how many the model filled in.
+
+    This looks inside list items too. If the customer says "burger bhej dein"
+    and the model answers quantity 1, that quantity is invented.
+    """
+    if is_empty(expected):
+        return 1, int(not is_empty(actual))
+    if field["type"] != "list":
+        return 0, 0
+
+    wanted = Counter(_comparable_items(field, expected))
+    given = Counter(_comparable_items(field, actual or []))
+    blanks = sum(item.count(None) for item in wanted.elements())
+
+    # Set aside the items that are exactly right. For each one left, look for
+    # an item that agrees on everything the customer did say.
+    unmatched = list((given - wanted).elements())
+    filled = 0
+    for item in (wanted - given).elements():
+        for other in unmatched:
+            if all(part is None or part == theirs for part, theirs in zip(item, other)):
+                unmatched.remove(other)
+                filled += item.count(None) - other.count(None)
+                break
+    return blanks, filled
 
 
 def summarise(scores: list[MessageScore]) -> dict:
@@ -327,6 +366,7 @@ def main(argv: list[str] | None = None) -> None:
 
     _print_report(report)
     if args.save:
+        args.save.parent.mkdir(parents=True, exist_ok=True)
         args.save.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
 

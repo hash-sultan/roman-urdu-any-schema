@@ -88,3 +88,49 @@ def test_list_items_are_checked_too():
 def test_clean_text():
     assert clean_text("  Gulshan   Block 5. ") == clean_text("gulshan block 5")
     assert clean_text("kl") != clean_text("kal")
+
+
+@pytest.mark.parametrize("data", [
+    {"phone": "0300 000000"},                                # last digit lost
+    {"phone": "300 0000000"},                                # first digit lost
+    {"device": "mob"},                                       # half a word
+])
+def test_a_label_cannot_cut_a_word_or_number_short(data):
+    assert label_problems(REPAIR, REPAIR_MSG, change(REPAIR_OK, data=data)) != []
+
+
+def test_a_label_may_split_a_number_from_a_word():
+    answer = change(REPAIR_OK, data={"device": "mobile", "problem": "screen", "phone": "0300"})
+    assert label_problems(REPAIR, "2mobile ki screen, 0300", answer) == []
+
+
+GREETING = {
+    "status": "not_a_request",
+    "data": {"items": None, "address": None, "payment": None},
+    "missing": [],
+    "question": None,
+}
+ORDER = {
+    "status": "complete",
+    "data": {"items": [{"item": "pepsi", "quantity": None}], "address": "Gulshan", "payment": None},
+    "missing": [],
+    "question": None,
+}
+ORDER_MSG = "pepsi Gulshan bhej dein"
+
+
+def test_the_examples_below_start_out_correct():
+    assert label_problems(FOOD, "salam", GREETING) == []
+    assert label_problems(FOOD, ORDER_MSG, ORDER) == []
+
+
+@pytest.mark.parametrize("message, answer, expected", [
+    (ORDER_MSG, change(ORDER, data={"items": []}), "items"),
+    (ORDER_MSG, change(ORDER, data={"address": " "}), "address"),
+    (ORDER_MSG, change(ORDER, data={"items": [{"item": None, "quantity": None}]}), "items"),
+    ("salam", change(GREETING, missing=["address"]), "missing"),
+    (ORDER_MSG, change(ORDER, status="needs_info", question="Payment kaise?"), "status"),
+])
+def test_each_label_rule_works_alone(message, answer, expected):
+    problems = label_problems(FOOD, message, answer)
+    assert len(problems) == 1 and expected in problems[0]

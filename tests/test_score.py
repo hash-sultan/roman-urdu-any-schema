@@ -12,6 +12,7 @@ from score import (
 TEXT, NUMBER = {"type": "text"}, {"type": "number"}
 CHOICE, ITEMS = FOOD["payment"], FOOD["items"]
 BURGERS, PEPSI = {"item": "zinger burger", "quantity": 2}, {"item": "pepsi", "quantity": 1}
+BLANK_ITEM = {"item": "", "quantity": None}
 
 SCHEMAS = {"food_order": FOOD, "repair": REPAIR}
 GOLD, MIXED = (
@@ -59,6 +60,8 @@ def pair(summary, name):
     (TEXT, None, None, True),
     (TEXT, None, "", True),
     (ITEMS, None, [], True),
+    (ITEMS, None, [BLANK_ITEM], True),
+    (ITEMS, [BURGERS], [BURGERS, BLANK_ITEM], True),
     (TEXT, None, "null", False),                             # the word, not an empty value
 ])
 def test_same_value(field, expected, actual, right):
@@ -252,3 +255,97 @@ def test_command_explains_a_problem_without_a_crash_report(tmp_path):
     args[3] = str(write_rows(tmp_path / "short.jsonl", MIXED[:3]))
     with pytest.raises(SystemExit, match="m4"):
         score.main(args)
+
+
+def order(*items):
+    """A correct food order with these items."""
+    return {
+        "status": "complete",
+        "data": {"items": list(items), "address": "Gulshan", "payment": "cash"},
+        "missing": [],
+        "question": None,
+    }
+
+
+SOME_BURGERS = {"item": "zinger burger", "quantity": None}   # customer gave no quantity
+
+
+@pytest.mark.parametrize("expected, actual, invented, should_be_empty", [
+    ([SOME_BURGERS], [BURGERS], 1, 1),                       # guessed the quantity
+    ([SOME_BURGERS], [SOME_BURGERS], 0, 1),
+    ([SOME_BURGERS, PEPSI], [PEPSI, BURGERS], 1, 1),         # order doesn't matter
+    ([SOME_BURGERS, BURGERS], [BURGERS, SOME_BURGERS], 0, 1),
+    ([SOME_BURGERS], [PEPSI], 0, 1),                         # wrong item, not a guess
+    ([SOME_BURGERS, SOME_BURGERS], [BURGERS], 1, 2),         # one guess is counted once
+    ([BURGERS], [BURGERS], 0, 0),
+])
+def test_guessing_inside_a_list_counts_as_inventing(expected, actual, invented, should_be_empty):
+    s = score_message(FOOD, [order(*expected)], json.dumps(order(*actual)))
+    assert (s.invented, s.should_be_empty) == (invented, should_be_empty)
+
+
+def test_a_blank_item_is_not_an_invented_value():
+    greeting = GOLD[3]["accepted"]
+    blank = change(greeting[0], data={"items": [BLANK_ITEM]})
+    s = score_message(FOOD, greeting, json.dumps(blank))
+    assert s.exact and s.invented == 0
+
+
+def test_flagged_wrongly_is_a_share_of_what_the_model_asked_for():
+    asked = change(REPAIR_OK, data={"phone": None}, status="needs_info",
+                   missing=["phone"], question="Apna number bata dein?")
+    asks_too_much = change(asked, missing=["phone", "budget", "device"])
+    s = summarise([score_message(REPAIR, [asked], json.dumps(asks_too_much))])
+    assert pair(s, "missing_flagged_wrongly") == (2, 3)
+    assert pair(s, "missing_caught") == (1, 1)
+
+
+def test_the_closest_accepted_answer_is_used():
+    a = change(REPAIR_OK, data={"device": "mobile", "problem": "charge nahi ho raha"})
+    b = change(REPAIR_OK, data={"device": "mobile charge", "problem": "nahi ho raha"})
+    near_b = change(b, data={"phone": "0311 1111111"})
+    s = score_message(REPAIR, [a, b], json.dumps(near_b))
+    assert sum(s.field_right.values()) == 3                  # only the phone is wrong
+
+
+def test_difference_margin_has_the_right_width():
+    ours, other = [True] * 105 + [False] * 45, [True] * 75 + [False] * 75
+    # The usual formula for a paired gap gives 0.20 plus or minus 0.064.
+    assert difference_margin(ours, other) == pytest.approx((0.136, 0.264), abs=0.01)
+
+
+def test_difference_margin_depends_on_which_messages_were_right():
+    ours, other = [True] * 105 + [False] * 45, [False] * 75 + [True] * 75
+    # Same totals as above, but the systems disagree far more: plus or minus 0.139.
+    assert difference_margin(ours, other) == pytest.approx((0.061, 0.339), abs=0.01)
+
+
+def test_command_keeps_the_messages_paired(tmp_path):
+    right = json.dumps(REPAIR_OK)
+    gold, ours, other = [], [], []
+    for n in range(100):                                     # each right on a different half
+        gold.append({**GOLD[2], "id": f"r{n}"})
+        ours.append({"id": f"r{n}", "output": right if n < 50 else ""})
+        other.append({"id": f"r{n}", "output": "" if n < 50 else right})
+    saved = tmp_path / "report.json"
+    score.main([
+        "--gold", str(write_rows(tmp_path / "gold.jsonl", gold)),
+        "--outputs", str(write_rows(tmp_path / "ours.jsonl", ours)),
+        "--compare-to", str(write_rows(tmp_path / "other.jsonl", other[::-1])),
+        "--schemas", str(FIXTURES / "schemas"), "--save", str(saved),
+    ])
+    low, high = json.loads(saved.read_text())["difference"]["margin"]
+    assert low < -0.15 and high > 0.15
+
+
+def test_every_accepted_answer_is_checked(run):
+    bad = copy.deepcopy(GOLD)
+    bad[2]["accepted"].append(change(REPAIR_OK, data={"device": "laptop"}))
+    with pytest.raises(ValueError, match="m3"):
+        run(bad, MIXED)
+
+
+def test_save_creates_the_folder(tmp_path):
+    saved = tmp_path / "results" / "report.json"
+    score.main(MIXED_ARGS + ["--save", str(saved)])
+    assert saved.exists()

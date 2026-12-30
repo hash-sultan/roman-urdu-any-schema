@@ -253,7 +253,7 @@ def test_same_value(field, expected, actual, right):
 | `exact_match` | Was the whole answer right? | Main score. It is what a business cares about |
 | `field_accuracy`, `per_field` | How many boxes were right? | Shows near misses, and which field is hardest |
 | `status_accuracy` | Did it know if the message was complete, incomplete or not a request? | Explains exact-match failures where the fields are right |
-| `invented` | Of the boxes that should be empty, how many got filled? | Goal 3: don't make things up |
+| `invented` | Of the boxes that should be empty, how many got filled? This includes boxes inside a list, such as a quantity the customer never gave | Goal 3: don't make things up |
 | `invented_requests_only` | Same, without greetings and spam | A greeting adds several easy empty boxes, which would make the main figure look better than it is |
 | `missing_caught` | Of the fields it should ask about, how many did it list? | Catches a model that never asks |
 | `missing_flagged_wrongly` | Of the fields it asked about, how many didn't need asking? | Catches a model that always asks |

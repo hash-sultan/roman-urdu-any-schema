@@ -10,6 +10,7 @@ An answer is what a model, or a person labelling a message, gives back:
 """
 
 import json
+import re
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
@@ -110,9 +111,12 @@ def label_problems(schema: dict, message: str, answer: dict) -> list[str]:
     for name, field in schema.items():
         if data[name] == []:
             problems.append(f"{name}: use null, not an empty list")
+        if field["type"] == "list" and any(
+            all(part is None for part in item.values()) for item in data[name] or []
+        ):
+            problems.append(f"{name}: an item needs at least one value")
         for text in _copied_texts(field, data[name]):
-            cleaned = clean_text(text)
-            if not cleaned or cleaned not in clean_text(message):
+            if not _is_copied(text, message):
                 problems.append(f"{name}: {text!r} is not copied from the message")
 
     if answer["status"] == "not_a_request":
@@ -148,6 +152,28 @@ def _copied_texts(field: dict, value: object) -> list[str]:
             for text in _copied_texts(item_field, item[name])
         ]
     return []
+
+
+def _is_copied(text: str, message: str) -> bool:
+    """Is this text in the message, without cutting a word or number short?
+
+    "0300 000000" is inside "0300 0000000", but it has lost a digit.
+    """
+    cleaned = clean_text(text)
+    if not cleaned:
+        return False
+    before, after = _same_kind(cleaned[0]), _same_kind(cleaned[-1])
+    pattern = f"(?<!{before}){re.escape(cleaned)}(?!{after})"
+    return re.search(pattern, clean_text(message)) is not None
+
+
+def _same_kind(character: str) -> str:
+    """A pattern for the characters that would continue the same word or number."""
+    if character.isdigit():
+        return r"\d"
+    if character.isalpha():
+        return r"[^\W\d_]"  # any letter
+    return r"(?!)"  # matches nothing: punctuation can sit next to anything
 
 
 def clean_text(text: str) -> str:
