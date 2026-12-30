@@ -3,7 +3,9 @@ import json
 import pytest
 
 from helpers import FIXTURES, FOOD, REPAIR, REPAIR_MSG, REPAIR_OK, change
-from schema import clean_text, find_schema, label_problems, load_schema, shape_problems
+from schema import (
+    business_of, clean_text, find_schema, label_problems, load_schema, shape_problems,
+)
 
 
 @pytest.mark.parametrize("name, expected", [("food_order", FOOD), ("repair", REPAIR)])
@@ -42,6 +44,13 @@ def test_field_lists_are_found_in_subfolders(tmp_path):
     (tmp_path / "x_1.json").write_text(json.dumps(REPAIR))   # now there are two
     with pytest.raises(ValueError, match="x_1"):
         find_schema(tmp_path, "x_1")
+
+
+@pytest.mark.parametrize("name, business", [
+    ("clinic_1", "clinic"), ("home_services_2", "home_services"), ("food_order", "food_order"),
+])
+def test_business_of(name, business):
+    assert business_of(name) == business
 
 
 def test_good_shape_has_no_problems():

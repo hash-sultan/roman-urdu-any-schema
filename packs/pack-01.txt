@@ -1,0 +1,43 @@
+Pack 1
+
+Write the message you'd send for each one, in your normal Roman Urdu. Start each message with its number and a full stop, like this: 1. your message
+
+1. To a home repair service: Water drips from your indoor AC unit onto the bed. You want it fixed this evening. Flat 5, Block E, Kashmir Mor. 0332 0000236.
+
+2. To a home repair service: Your ceiling plaster is falling and it's very urgent. You say you're near the big mosque, with no area name. You don't say when.
+
+3. To a home repair service: You want your AC serviced before summer. No particular day. 176-B, Chaman Colony. 0315 0000402.
+
+4. To a home repair service: A drawer in your cupboard is stuck. You say you live at the same address as last time. Your number is 0338 0000806.
+
+5. To a home repair service: You want to know which areas of the city they work in. You don't need a job done right now.
+
+6. To a home repair service: You're in a hurry. You say only that there's water all over the kitchen floor and someone must come now.
+
+7. To a home repair service: A socket in your lounge gives off sparks. You need an electrician quickly. You're at Flat 33, Block A, Gulmohar Town, number 0322 0000140.
+
+8. To a home repair service: Your fan is making a noise. You say they already have your number, and your address is House 56, Street 10, Gulmohar Town.
+
+9. To a home repair service: Your garden needs to be cleared of weeds. You're in Gulmohar Town. Sunday morning. It isn't urgent.
+
+10. To a home repair service: You want the wiring in your shop checked. The shop is in Naya Bazaar. Tomorrow would be good.
+
+11. To a home repair service: Your main door doesn't close properly because the wood has swollen. You want a carpenter. Flat 30, Block C, Chaman Colony. 0341 0000114.
+
+12. To a home repair service: The doorbell and the gate light have both stopped working. You need an electrician. Flat 35, Block B, Kashmir Mor. 0304 0000348.
+
+13. To a home repair service: You just ask for an electrician to come to House 38, Street 8, Kashmir Mor and give your number, 0339 0000825. You don't say what is wrong.
+
+14. To a home repair service: Ask if they are hiring, because your brother is looking for work.
+
+15. To a home repair service: Half of your house has no electricity, although the neighbours have it. You're at 113-C, Noor Block. Your number is 0304 0000986.
+
+16. To a home repair service: You ask if a carpenter is free tomorrow. You give no other details.
+
+17. To a home repair service: Your AC trips after ten minutes. You give your number, 0328 0000279, but forget to say where you live.
+
+18. To a home repair service: Your geyser's pipe is leaking hot water. You need a plumber as soon as possible. Flat 25, Block C, Gulmohar Town. 0348 0000586.
+
+19. To a home repair service: Your wooden bed makes a loud noise and one leg is loose. You're at Flat 8, Block E, Rehmat Nagar, number 0322 0000486. You're free after Friday prayers.
+
+20. To a home repair service: Something in your house needs repairing. You ask them to send a man to House 9, Street 4, Sitara Town and call you on 0329 0000744. You don't say what it is.

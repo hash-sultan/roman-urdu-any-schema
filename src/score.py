@@ -10,13 +10,12 @@ import argparse
 import json
 import math
 import random
-import re
 import sys
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
-from schema import clean_text, find_schema, label_problems, shape_problems
+from schema import business_of, clean_text, find_schema, label_problems, shape_problems
 
 
 @dataclass
@@ -297,11 +296,6 @@ def build_report(gold: Path, outputs: Path, schemas: Path, compare_to: Path | No
             "margin": difference_margin(ours, other),
         }
     return report
-
-
-def business_of(schema_name: str) -> str:
-    """clinic_1 and clinic_2 are two field lists for the same business: clinic."""
-    return re.sub(r"_\d+$", "", schema_name)
 
 
 def _summary_with_margin(scores: list[MessageScore]) -> dict:

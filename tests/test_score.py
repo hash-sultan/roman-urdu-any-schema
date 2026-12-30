@@ -6,7 +6,7 @@ import pytest
 import score
 from helpers import FIXTURES, FOOD, REPAIR, REPAIR_OK, change
 from score import (
-    business_of, difference_margin, same_value, score_files, score_margin, score_message, summarise,
+    difference_margin, same_value, score_files, score_margin, score_message, summarise,
 )
 
 TEXT, NUMBER = {"type": "text"}, {"type": "number"}
@@ -222,13 +222,6 @@ def test_command_prints_and_saves_the_report(tmp_path, capsys):
     assert report["overall"]["exact_match"]["margin"] == pytest.approx([0.046, 0.699], abs=0.001)
     assert report["by_business"]["repair"]["exact_match"]["total"] == 2
     assert "difference" not in report
-
-
-@pytest.mark.parametrize("name, business", [
-    ("clinic_1", "clinic"), ("home_services_2", "home_services"), ("food_order", "food_order"),
-])
-def test_business_of(name, business):
-    assert business_of(name) == business
 
 
 def test_two_field_lists_for_one_business_are_reported_together(tmp_path):

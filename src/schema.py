@@ -42,6 +42,11 @@ def find_schema(folder: Path, name: str) -> dict:
     return load_schema(matches[0])
 
 
+def business_of(schema_name: str) -> str:
+    """clinic_1 and clinic_2 are two field lists for the same business: clinic."""
+    return re.sub(r"_\d+$", "", schema_name)
+
+
 def _check_field(where: str, field: object, inside_list: bool) -> None:
     if not isinstance(field, dict) or field.get("type") not in FIELD_TYPES:
         raise ValueError(f"{where}: 'type' must be one of {', '.join(FIELD_TYPES)}")

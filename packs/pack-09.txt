@@ -1,0 +1,43 @@
+Pack 9
+
+Write the message you'd send for each one, in your normal Roman Urdu. Start each message with its number and a full stop, like this: 1. your message
+
+1. To a clinic: You need an appointment for yourself with Dr Farzana tomorrow evening. Your name is Adnan. 0333 0000552.
+
+2. To a courier service: You want them to become a client of your packaging company.
+
+3. To a clinic: Your son has a fever and is coughing a lot. You're worried and forget to give his name and age.
+
+4. To a salon: You're Waleed. You want a shave tomorrow morning before 9.
+
+5. To a salon: You're a woman and want a facial at home on Sunday. You can spend 3 thousand.
+
+6. To a courier service: A parcel meant for your neighbour came to your house. Ask what they want done about it.
+
+7. To a grocery shop: Complain that the prices of onions and tomatoes are too high these days. You don't want to buy anything.
+
+8. To a clinic: You're forwarding a home remedy for coughs that you got in a family group.
+
+9. To a courier service: You're a rider looking for a job and ask how to join.
+
+10. To a courier service: You're Beenish. Send two suits to Peshawar and collect 5 thousand. Type fast with one thumb and don't correct anything.
+
+11. To a clinic: You want Dr Asim for yourself this evening. You don't give your name. 0311 0000820.
+
+12. To a restaurant: You start to order two zinger burgers, then change it to three. You also remove the fries you asked for. 152-B, Bahar Colony. 0305 0000307.
+
+13. To a salon: You're a man and want a haircut and shave tomorrow with Imran.
+
+14. To a salon: You're Taha. A group of five friends want haircuts before Eid, on the last fast at 10 at night.
+
+15. To a clinic: You're Fahad. You want the first slot with Dr Iqbal tomorrow morning. 0348 0000306.
+
+16. To a salon: You're a man and want a haircut at home. You forget to say which day.
+
+17. To a courier service: You're Glow Cosmetics. Send three face creams and two lipsticks to Peshawar. Collect two and a half thousand on delivery.
+
+18. To a courier service: Send three kurtas to Lahore overnight. You forget to give your name.
+
+19. To a salon: You're a woman and want your hair dyed tomorrow. Your budget is 6 thousand. Type fast with one thumb and don't correct anything.
+
+20. To a clinic: You want Dr Tahir for your father on Thursday morning. 0322 0000130. Type fast with one thumb and don't correct anything.
