@@ -121,7 +121,14 @@ The first command may need a C++ compiler, and the second downloads a 1.8 GB mod
 
 ### Changing the prompt
 
-Edit `INSTRUCTIONS` in `src/prompt.py`. We allow three versions at most, logged in `results/stage3/prompts.md`. Move the old `.jsonl` and `.run.json` files into a folder such as `results/stage3/try-1/` first, because a run refuses to mix two prompts.
+We allow three versions at most.
+
+1. Move the old files from `results/stage3/` into `results/stage3/try-1/`, except `prompts.md`. A run refuses to mix two prompts.
+2. Edit `INSTRUCTIONS` in `src/prompt.py`.
+3. Run `pytest`. It fails and shows the new prompt's code. Add a line with that code to `results/stage3/prompts.md`.
+4. **Put all of this on GitHub.** Kaggle gets the code from there, so without this step it would run the old prompt again.
+5. Start a new Kaggle session and run the whole notebook.
+6. Check that the results page shows the new code at the top.
 
 ## If you change the cards or field lists
 

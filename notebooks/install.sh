@@ -30,7 +30,7 @@ if [ -z "$built" ]; then
 fi
 
 echo "Installing $built"
-pip install --quiet "$built" -r requirements-model.txt
+pip install --quiet "$built" -r requirements.txt -r requirements-model.txt
 python - <<'PYTHON'
 import llama_cpp
 if not llama_cpp.llama_supports_gpu_offload():

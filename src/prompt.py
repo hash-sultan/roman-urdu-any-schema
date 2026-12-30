@@ -24,7 +24,8 @@ How to fill each field:
 - If the customer changes their mind, use the final version.
 
 Then finish the reply:
-- missing: the required fields that are null. Never include optional fields.
+- missing: the required fields that are null. Never include optional fields. If the message isn't a \
+request, leave missing empty.
 - status: "not_a_request" if the message isn't asking for what the form is for, and then every \
 field is null. Otherwise "needs_info" if anything is in missing, or "complete" if nothing is.
 - question: one short question in Roman Urdu asking for what is missing, or null."""

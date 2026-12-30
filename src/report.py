@@ -11,13 +11,14 @@ import sys
 from pathlib import Path
 
 from cards import ROOT
-from predict import SYSTEMS
+from predict import SYSTEMS, messages_id
 from score import MessageScore, difference_margin, read_rows, score_files, score_margin, show, summarise
 
 COLUMNS = {
     "field_accuracy": "Fields right",
     "invented": "Invented values",
     "missing_caught": "Missing fields caught",
+    "missing_flagged_wrongly": "Missing fields flagged wrongly",
     "valid": "Readable replies",
 }
 GAPS = [("small_examples", "small"), ("large_examples", "small_examples")]
@@ -30,6 +31,9 @@ def write_report(folder: Path, gold: Path, schemas: Path) -> None:
         raise ValueError(f"{folder}: there are no runs here yet")
     notes = {name: json.loads((folder / f"{name}.run.json").read_text(encoding="utf-8")) for name in names}
     _refuse_different_runs(folder, notes)
+    if notes[names[0]]["messages"] != messages_id(gold, schemas):
+        raise ValueError(f"{names[0]}: the messages or field lists in {gold} have changed since "
+                         "this run, so the saved replies don't answer them. Run the models again")
     scores = {name: score_files(gold, folder / f"{name}.jsonl", schemas) for name in names}
     replies = {name: read_rows(folder / f"{name}.jsonl", needs={"output": str}) for name in names}
 
@@ -43,7 +47,7 @@ def _refuse_different_runs(folder: Path, notes: dict[str, dict]) -> None:
     """A gap means nothing if the systems also had different prompts or computers."""
     first = next(iter(notes))
     with_examples = [name for name in notes if SYSTEMS[name].examples]
-    checks = [(key, first, list(notes)) for key in ("messages", "instructions", "tool", "cards")]
+    checks = [(key, first, list(notes)) for key in ("messages", "instructions", "limits", "tool", "cards")]
     if with_examples:
         checks.append(("prompt", with_examples[0], with_examples))
     for key, reference, names in checks:
@@ -74,7 +78,7 @@ def _page(
         cells = [
             f"`{name}`", show(exact), f"{low:.0%} to {high:.0%}",
             *(show(summary[key]) for key in COLUMNS), f"{seconds:.1f}",
-            "n/a" if memory is None else f"{memory / 1000:.1f} GB",
+            "n/a" if memory is None else f"{memory * 1024 * 1024 / 1e9:.1f} GB",
         ]
         lines.append(f"| {' | '.join(cells)} |")
 
@@ -86,12 +90,12 @@ def _page(
         a, b = ([mark.exact for mark in scores[name].values()] for name in (ours, other))
         low, high = difference_margin(a, b)
         clear = "No, the margin includes zero" if low <= 0 <= high else "Yes"
-        lines.append(f"| `{ours}` − `{other}` | {(sum(a) - sum(b)) / count * 100:+.1f} | "
+        lines.append(f"| `{ours}` vs `{other}` | {(sum(a) - sum(b)) / count * 100:+.1f} | "
                      f"{low * 100:+.1f} to {high * 100:+.1f} | {clear} |")
 
     lines += ["", "## Models", ""]
     lines += [f"- `{name}`: `{note['file']}` from `{note['repo']}`, revision `{note['revision']}`, "
-              f"run with {note['tool']}, code version `{note['commit']}`" for name, note in notes.items()]
+              f"run with {note['tool']}, code version `{', '.join(note['commits'])}`" for name, note in notes.items()]
     return "\n".join(lines) + "\n"
 
 

@@ -79,3 +79,10 @@ def test_a_wrong_example_is_refused(tmp_path, change, named):
     path.write_text(json.dumps(row))
     with pytest.raises(ValueError, match=named):
         load_examples(path, SCHEMAS)
+
+
+def test_the_prompt_in_use_is_logged():
+    """We allow three tries at most, so each one must be written down."""
+    log = (ROOT / "results" / "stage3" / "prompts.md").read_text(encoding="utf-8")
+    assert f"`{prompt_id([], SCHEMAS)}`" in log
+    assert log.count("\n| ") - 1 <= 3

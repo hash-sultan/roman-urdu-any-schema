@@ -65,9 +65,8 @@ class Model:
         self._tool = llama_cpp
         self._llama = llama_cpp.Llama(
             path, n_gpu_layers=-1, n_ctx=PROMPT_AND_REPLY_TOKENS, seed=0, verbose=False)
-        self.memory_mb = None
-        if llama_cpp.llama_supports_gpu_offload():
-            self.memory_mb = sum(card["used_mb"] for card in graphics_cards()) - used_before
+        cards = graphics_cards() if llama_cpp.llama_supports_gpu_offload() else []
+        self.memory_mb = sum(card["used_mb"] for card in cards) - used_before if cards else None
         if need_gpu:
             check_on_cards(self.memory_mb, Path(path).stat().st_size)
 
@@ -99,6 +98,20 @@ def graphics_cards() -> list[dict]:
     return [{"name": name.strip(), "used_mb": int(used)} for name, used in parts]
 
 
+def cards_in_use() -> list[str]:
+    """The cards our models run on. Empty means the processor does the work.
+
+    Having a card isn't enough: the usual install of llama.cpp can't use it.
+    """
+    try:
+        import llama_cpp
+    except ImportError:
+        return []
+    if not llama_cpp.llama_supports_gpu_offload():
+        return []
+    return [card["name"] for card in graphics_cards()] or ["unknown graphics card"]
+
+
 def check_on_cards(used_mb: int, file_bytes: int) -> None:
     """Stop if the model isn't really on the cards. Its speed would mean nothing."""
     if used_mb < 0.8 * file_bytes / 1_000_000:
@@ -126,13 +139,13 @@ def run(
         "tool": _tool_version(),
         "instructions": prompt_id([], root / "schemas"),
         "prompt": prompt_id(examples, root / "schemas"),
-        "messages": _fingerprint([[id, row["message"], forms[row["schema"]]] for id, row in rows.items()]),
-        "cards": [card["name"] for card in graphics_cards()],
+        "messages": messages_id(gold, schemas),
+        "limits": [PROMPT_AND_REPLY_TOKENS, REPLY_TOKENS],
+        "cards": cards_in_use(),
     }
     notes_file, outputs = folder / f"{name}.run.json", folder / f"{name}.jsonl"
     done = _finished_ids(outputs)
-    if done:
-        _refuse_other_settings(notes_file, settings)
+    commits = _check_same_settings(notes_file, settings) if done else []
     left = [id for id in rows if id not in done]
     if not left:
         print(f"{name}: all {len(rows)} replies are already saved")
@@ -144,7 +157,9 @@ def run(
     model = load()
     ask(forms[rows[left[0]]["schema"]], WARM_UP)
     folder.mkdir(parents=True, exist_ok=True)
-    notes = {**settings, "memory_mb": model.memory_mb, "commit": _commit(root)}
+    if _commit(root) not in commits:
+        commits.append(_commit(root))
+    notes = {**settings, "memory_mb": model.memory_mb, "commits": commits}
     notes_file.write_text(json.dumps(notes, indent=2) + "\n", encoding="utf-8")
     with outputs.open("a", encoding="utf-8", newline="\n") as file:
         for number, id in enumerate(left, start=len(done) + 1):
@@ -172,16 +187,24 @@ def _finished_ids(outputs: Path) -> set[str]:
     return set(read_rows(outputs, needs={"output": str}))
 
 
-def _refuse_other_settings(notes_file: Path, settings: dict) -> None:
+def _check_same_settings(notes_file: Path, settings: dict) -> list[str]:
+    """Refuse to mix two kinds of run. Returns the code versions used so far."""
     notes = json.loads(notes_file.read_text(encoding="utf-8"))
     changed = [key for key, value in settings.items() if notes.get(key) != value]
     if changed:
         raise ValueError(f"{notes_file.parent} has replies made with different settings "
-                         f"({', '.join(changed)}). Use a new folder")
+                         f"({', '.join(changed)}). Move them to another folder first")
+    return notes["commits"]
 
 
-def _fingerprint(value: object) -> str:
-    return hashlib.sha256(json.dumps(value).encode()).hexdigest()[:12]
+def messages_id(gold: Path, schemas: Path) -> str:
+    """A short code that changes if any message or field list changes.
+
+    Labels aren't included, so correcting one doesn't mean running a model again.
+    """
+    rows = read_rows(gold, needs={"schema": str, "message": str})
+    asked = [[id, row["message"], find_schema(schemas, row["schema"])] for id, row in rows.items()]
+    return hashlib.sha256(json.dumps(asked).encode()).hexdigest()[:12]
 
 
 def _tool_version() -> str:

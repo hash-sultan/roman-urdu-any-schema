@@ -55,4 +55,4 @@ def test_kaggle_installs_the_versions_we_test_with():
 def test_the_commands_are_valid_bash():
     scripts = [INSTALL.read_text()] + [cell.split("\n", 1)[1] for cell in CODE if cell.startswith("%%bash")]
     for script in scripts:
-        assert subprocess.run(["bash", "-n"], input=script, text=True).returncode == 0
+        assert subprocess.run(["bash", "-n"], input=script.encode()).returncode == 0

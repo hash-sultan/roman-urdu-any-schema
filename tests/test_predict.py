@@ -1,10 +1,13 @@
 import json
+import sys
+from types import ModuleType, SimpleNamespace
 
 import pytest
 
 import predict
 from helpers import FIXTURES, ROOT
 from predict import SYSTEMS, run
+from prompt import prompt_id
 from score import score_files, summarise
 
 GOLD = FIXTURES / "gold.jsonl"
@@ -53,9 +56,10 @@ def test_the_run_is_described_well_enough_to_repeat(tmp_path):
     notes = json.loads((tmp_path / "small_examples.run.json").read_text())
     system = SYSTEMS["small_examples"]
     assert [notes[key] for key in ("repo", "file", "revision")] == [system.repo, system.file, system.revision]
+    assert notes["instructions"] == prompt_id([], ROOT / "schemas")
     assert notes["prompt"] != notes["instructions"]          # the examples are part of the prompt
     assert notes["memory_mb"] == 1234
-    assert notes["messages"] and notes["commit"] and "tool" in notes and "cards" in notes
+    assert notes["messages"] and len(notes["commits"]) == 1 and "tool" in notes and "cards" in notes
 
 
 def test_only_some_systems_see_examples(tmp_path):
@@ -153,3 +157,138 @@ def test_a_model_left_off_the_cards_is_noticed(used, fits):
     else:
         with pytest.raises(ValueError, match="processor"):
             predict.check_on_cards(used, 1_750_000_000)
+
+
+# ---------- Which computer did the work ----------
+
+@pytest.fixture
+def fake_tools(monkeypatch):
+    """Stand-ins for llama.cpp and the download, which record how we use them."""
+    seen = SimpleNamespace(gpu=True, cards=[{"name": "Tesla T4", "used_mb": 0}], used_after=2000, calls=[])
+
+    class Llama:
+        metadata = {"tokenizer.chat_template": "template"}
+
+        def __init__(self, path, **settings):
+            seen.settings = settings
+            for card in seen.cards:
+                card["used_mb"] = seen.used_after
+
+        def tokenize(self, text, **settings):
+            return [1, 2, 3]
+
+        def reset(self):
+            seen.calls.append("reset")
+
+        def create_completion(self, tokens, **settings):
+            seen.calls.append("reply")
+            seen.reply = settings
+            return {"choices": [{"text": "{}"}]}
+
+    def add(name, **contents):
+        module = ModuleType(name)
+        module.__dict__.update(contents)
+        monkeypatch.setitem(sys.modules, name, module)
+        return module
+
+    def render(**given):
+        seen.render = given
+        return "prompt"
+
+    add("llama_cpp", Llama=Llama, llama_supports_gpu_offload=lambda: seen.gpu,
+        LlamaGrammar=SimpleNamespace(from_json_schema=lambda text, verbose: ("shape", json.loads(text))))
+    environment = SimpleNamespace(from_string=lambda text: SimpleNamespace(render=render))
+    sandbox = add("jinja2.sandbox", ImmutableSandboxedEnvironment=lambda **settings: environment)
+    add("jinja2", sandbox=sandbox)
+    add("huggingface_hub", hf_hub_download=lambda repo, file, revision: str(seen.file))
+    monkeypatch.setattr(predict, "graphics_cards", lambda: [dict(card) for card in seen.cards])
+    return seen
+
+
+@pytest.fixture
+def model_file(tmp_path, fake_tools):
+    fake_tools.file = tmp_path / "model.gguf"
+    with fake_tools.file.open("wb") as file:
+        file.truncate(1_800_000_000)                         # takes no real disk space
+    return fake_tools.file
+
+
+def test_the_whole_model_goes_on_the_cards(fake_tools, model_file):
+    model = predict.Model(SYSTEMS["small"], need_gpu=True)
+    assert fake_tools.settings["n_gpu_layers"] == -1
+    assert model.memory_mb == 2000
+
+
+@pytest.mark.parametrize("change, named", [({"gpu": False}, "support"), ({"used_after": 300}, "processor")])
+def test_need_gpu_stops_a_model_that_is_not_on_the_cards(fake_tools, model_file, change, named):
+    vars(fake_tools).update(change)
+    with pytest.raises(ValueError, match=named):
+        predict.Model(SYSTEMS["small"], need_gpu=True)
+
+
+def test_the_command_passes_need_gpu_on(fake_tools, model_file, tmp_path):
+    fake_tools.used_after = 300
+    with pytest.raises(SystemExit, match="processor"):
+        predict.main(["small", "--gold", str(GOLD), "--schemas", str(SCHEMAS),
+                      "--folder", str(tmp_path / "out"), "--need-gpu"])
+
+
+def test_replies_are_repeatable_and_forced_into_shape(fake_tools, model_file):
+    shape = {"type": "object"}
+    assert predict.Model(SYSTEMS["small"], need_gpu=True).reply([], shape) == "{}"
+    assert fake_tools.calls == ["reset", "reply"]            # nothing carried over
+    assert fake_tools.render["enable_thinking"] is False
+    assert fake_tools.reply == {"temperature": 0, "max_tokens": 600, "grammar": ("shape", shape)}
+
+
+def notes_from(folder):
+    return json.loads((folder / "small.run.json").read_text())
+
+
+def test_a_card_the_tool_cannot_use_is_not_reported(tmp_path, fake_tools):
+    """The usual install on a laptop runs on the processor, even if there's a card."""
+    fake_tools.gpu = False
+    start(tmp_path, FakeModel(RIGHT))
+    assert notes_from(tmp_path)["cards"] == []
+
+
+def test_a_run_never_mixes_the_processor_and_the_cards(tmp_path, fake_tools):
+    fake_tools.gpu = False
+    with pytest.raises(KeyboardInterrupt):
+        start(tmp_path, FakeModel([*RIGHT[:2], KeyboardInterrupt()]))
+    fake_tools.gpu = True
+    with pytest.raises(ValueError, match="cards"):
+        run(refuse_to_load, "small", GOLD, tmp_path, SCHEMAS, ROOT)
+
+
+def test_a_card_we_cannot_measure_is_not_called_the_processor(tmp_path, fake_tools, model_file):
+    fake_tools.cards = []                                    # a Mac, for example
+    assert predict.Model(SYSTEMS["small"], need_gpu=False).memory_mb is None
+    start(tmp_path, FakeModel(RIGHT))
+    assert notes_from(tmp_path)["cards"] == ["unknown graphics card"]
+
+
+def test_a_run_never_mixes_two_reply_limits(tmp_path, monkeypatch):
+    start(tmp_path, FakeModel(RIGHT))
+    monkeypatch.setattr(predict, "REPLY_TOKENS", 20)
+    with pytest.raises(ValueError, match="limits"):
+        run(refuse_to_load, "small", GOLD, tmp_path, SCHEMAS, ROOT)
+
+
+def test_a_continued_run_names_every_code_version(tmp_path, monkeypatch):
+    monkeypatch.setattr(predict, "_commit", lambda root: "first")
+    with pytest.raises(KeyboardInterrupt):
+        start(tmp_path, FakeModel([*RIGHT[:2], KeyboardInterrupt()]))
+    monkeypatch.setattr(predict, "_commit", lambda root: "second")
+    start(tmp_path, FakeModel(RIGHT[2:]))
+    assert notes_from(tmp_path)["commits"] == ["first", "second"]
+
+
+def test_a_changed_field_list_needs_a_new_run(tmp_path):
+    start(tmp_path, FakeModel(RIGHT))
+    changed = tmp_path / "schemas"
+    changed.mkdir()
+    for path in SCHEMAS.glob("*.json"):
+        (changed / path.name).write_text(path.read_text().replace('"required": false', '"required": true'))
+    with pytest.raises(ValueError, match="messages"):
+        run(refuse_to_load, "small", GOLD, tmp_path, changed, ROOT)
