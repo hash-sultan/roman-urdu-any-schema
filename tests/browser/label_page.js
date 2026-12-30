@@ -71,7 +71,7 @@ const checks = {
     assert.ok(!messages.join().includes("Ali Khan"));
   },
 
-  async "labelling, warnings, reloading and downloading"(page) {
+  async "labelling, warnings, reloading and downloading"(page, freshBrowser) {
     await start(page, reply());
     await page.click("#confirm");
     if (shots) await page.screenshot({ path: `${shots}/label.png`, fullPage: true });
@@ -90,20 +90,18 @@ const checks = {
     assert.match(await page.textContent(".asks-for"), /address/);
     if (shots) await page.screenshot({ path: `${shots}/filled.png`, fullPage: true });
 
-    // A browser needs up to a second to start storing a new page's work. After
-    // that, even the last thing typed survives a reload.
-    await page.waitForTimeout(1000);
+    // "Saved" must be true the moment it appears, so reload straight away.
+    await page.waitForSelector("text=Saved in this browser.");
     await page.reload();
-    assert.equal(await page.inputValue("[data-field=problem]"), "AC se pani tapak raha hai");
+    assert.equal(await page.inputValue("[data-field=problem]"), "AC se pani tapak raha hai", "after a reload");
     assert.equal(await page.inputValue("[data-field=phone]"), "0300 0000417");
     assert.equal(await page.inputValue("[data-field=service]"), "AC technician");
     assert.equal(await page.isDisabled("#download"), true);
 
-    // Stop halfway, save a backup, wipe the browser, and carry on from the file.
+    // Stop halfway, save a backup, and carry on from the file in another browser.
     await page.click("#done");
     const backup = await download(page, "#backup");
-    await page.evaluate(() => localStorage.clear());
-    await page.reload();
+    page = await freshBrowser();
     await open(page, backup.path);
     assert.equal(await page.locator(".done").count(), 1);
 
@@ -124,8 +122,7 @@ const checks = {
     assert.deepEqual(new Set(Object.values(file.messages[1].answers[0].data)), new Set([null]));
 
     // A finished file can be opened and corrected.
-    await page.evaluate(() => localStorage.clear());
-    await page.reload();
+    page = await freshBrowser();
     await open(page, saved.path);
     assert.equal(await page.locator(".done").count(), 20);
     assert.equal(await page.inputValue("[data-field=phone]"), "0300 0000417");
@@ -167,6 +164,19 @@ const checks = {
     assert.deepEqual(messages[1].answers.map((answer) => answer.data.budget), [5000, 6000]);
   },
 
+  async "a browser that can't save says so, and the page still works"(page) {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, "indexedDB", { value: { open() { throw new Error("blocked"); } } });
+    });
+    await page.reload();
+    await start(page, reply());
+    await page.click("#confirm");
+    await page.waitForSelector("text=This browser can't save your work");
+    assert.equal((await download(page, "#backup")).name, "pack-01-backup.json");
+    await page.click("#to-start");
+    await page.waitForSelector("#setup");
+  },
+
   async "the second labeller never sees the first one's answers"(page) {
     await start(page, reply());
     await page.click("#confirm");
@@ -182,14 +192,17 @@ const checks = {
 };
 
 async function run(browser, name, check) {
-  const page = await (await browser.newContext({ viewport: { width: 1100, height: 800 } })).newPage();
-  page.setDefaultTimeout(10000);
   const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  page.on("dialog", (dialog) => dialog.accept());
-  try {
+  const freshBrowser = async () => {
+    const page = await (await browser.newContext({ viewport: { width: 1100, height: 800 } })).newPage();
+    page.setDefaultTimeout(10000);
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("dialog", (dialog) => dialog.accept());
     await page.goto(PAGE);
-    await check(page);
+    return page;
+  };
+  try {
+    await check(await freshBrowser(), freshBrowser);
     assert.deepEqual(errors, []);
     console.log("ok    ", name);
     return true;

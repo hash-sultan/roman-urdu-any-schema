@@ -100,7 +100,7 @@
       <button id="download" class="main">Download finished pack</button>
     </div>
   </div>
-  <p id="progress" class="quiet" role="status"></p>
+  <p class="quiet"><span id="progress" role="status"></span> <span id="saved"></span></p>
   <nav id="messages" aria-label="Messages"></nav>
   <div class="panel stack">
     <h2 id="business"></h2>
@@ -136,10 +136,58 @@ const readable = (name) => name.replaceAll("_", " ");
 const labeller = () => $("input[name=labeller]:checked").value;
 const schemaOf = (index) => DATA.schemas[DATA.packs[state.pack][index].schema];
 
-function save() {
-  localStorage.setItem(storageKey(state.pack, state.labeller), JSON.stringify(state));
-  localStorage.setItem("last", storageKey(state.pack, state.labeller));
+// ---------- Saving in this browser ----------
+// We use the browser's database because it confirms each save. The simpler
+// localStorage doesn't, and in testing it sometimes lost work on a reload.
+
+const database = new Promise((resolve, reject) => {
+  const request = indexedDB.open("labels", 1);
+  request.onupgradeneeded = () => request.result.createObjectStore("work");
+  request.onsuccess = () => resolve(request.result);
+  request.onerror = () => reject(request.error);
+});
+
+// Gives undefined if there is nothing saved, or if this browser can't save.
+async function read(key) {
+  try {
+    const request = (await database).transaction("work").objectStore("work").get(key);
+    return await new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  } catch {
+    return undefined;
+  }
 }
+
+async function write(changes) {
+  const transaction = (await database).transaction("work", "readwrite", { durability: "strict" });
+  for (const [key, value] of Object.entries(changes)) transaction.objectStore("work").put(value, key);
+  return new Promise((resolve, reject) => {
+    transaction.oncomplete = resolve;
+    transaction.onerror = transaction.onabort = () => reject(transaction.error);
+  });
+}
+
+let latestSave = 0;
+let unsaved = false;
+
+async function save() {
+  const thisSave = ++latestSave;
+  const key = storageKey(state.pack, state.labeller);
+  unsaved = true;
+  $("#saved").textContent = "Saving…";
+  try {
+    await write({ [key]: state, last: key });
+    if (thisSave !== latestSave) return; // something newer is still being saved
+    unsaved = false;
+    $("#saved").textContent = "Saved in this browser.";
+  } catch {
+    $("#saved").textContent = "This browser can't save your work. Press \"Save a backup\" often.";
+  }
+}
+
+window.addEventListener("beforeunload", (event) => { if (unsaved) event.preventDefault(); });
 
 // ---------- Splitting the writer's reply ----------
 
@@ -315,7 +363,7 @@ function answerForm(answer, number, schema) {
 
 function showProgress() {
   const finished = state.messages.filter((message) => message.done).length;
-  $("#progress").textContent = `${finished} of 20 done. Your work is saved in this browser as you type.`;
+  $("#progress").textContent = `${finished} of 20 done.`;
   $("#download").disabled = finished < state.messages.length;
   $("#messages").replaceChildren(...state.messages.map((message, index) => element("button", {
     type: "button", class: message.done ? "done" : "", "aria-current": String(index === state.current),
@@ -347,8 +395,8 @@ function showStart() {
   offerResume();
 }
 
-function offerResume() {
-  $("#resume").hidden = !localStorage.getItem(storageKey($("#pack").value, labeller()));
+async function offerResume() {
+  $("#resume").hidden = !(await read(storageKey($("#pack").value, labeller())));
 }
 
 function use(newState) {
@@ -426,9 +474,9 @@ $("#split").addEventListener("click", () => {
 });
 $("#back-to-edit").addEventListener("click", () => { $("#preview").hidden = true; $("#setup").hidden = false; });
 
-$("#confirm").addEventListener("click", () => {
+$("#confirm").addEventListener("click", async () => {
   const pack = Number($("#pack").value);
-  if (localStorage.getItem(storageKey(pack, labeller())) &&
+  if (await read(storageKey(pack, labeller())) &&
       !confirm("There is saved work on this pack in this browser. Replace it?")) return;
   use({
     pack, writer: $("#writer").value.trim(), labeller: labeller(), current: 0,
@@ -438,8 +486,8 @@ $("#confirm").addEventListener("click", () => {
   });
 });
 
-$("#resume").addEventListener("click", () => use(JSON.parse(localStorage.getItem(storageKey($("#pack").value, labeller())))));
-$("#to-start").addEventListener("click", () => { localStorage.removeItem("last"); showStart(); });
+$("#resume").addEventListener("click", async () => use(await read(storageKey($("#pack").value, labeller()))));
+$("#to-start").addEventListener("click", async () => { await write({ last: "" }).catch(() => {}); showStart(); });
 
 $("#open").addEventListener("change", async (event) => {
   try {
@@ -471,9 +519,13 @@ $("#done").addEventListener("click", () => {
 $("#backup").addEventListener("click", () => downloadFile(fileName("-backup"), { backup: state }));
 $("#download").addEventListener("click", () => downloadFile(fileName(""), exportFile()));
 
-const last = localStorage.getItem("last");
-if (last && localStorage.getItem(last)) use(JSON.parse(localStorage.getItem(last)));
-else offerResume();
+// Carry on where we stopped, if there is unfinished work.
+(async () => {
+  const last = await read("last");
+  const work = last && await read(last);
+  if (work) use(work);
+  else offerResume();
+})();
 </script>
 </body>
 </html>
