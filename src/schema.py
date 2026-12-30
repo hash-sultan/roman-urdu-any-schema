@@ -76,11 +76,14 @@ def answer_json_schema(schema: dict) -> dict:
     'missing' allows any field name, not only required ones. That way a model
     that wrongly asks for an optional field gets marked for it, instead of
     having its whole answer rejected as unreadable.
+
+    Models write the parts in this order. The form comes first, so a model has
+    filled it in before it says whether anything is missing.
     """
     return _object({
-        "status": {"enum": list(STATUSES)},
         "data": _object({name: _value(field) for name, field in schema.items()}),
         "missing": {"type": "array", "items": {"enum": list(schema)}},
+        "status": {"enum": list(STATUSES)},
         "question": {"type": ["string", "null"]},
     })
 

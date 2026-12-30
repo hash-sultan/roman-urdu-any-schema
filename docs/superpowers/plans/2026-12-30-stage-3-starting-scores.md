@@ -156,7 +156,7 @@ Each user turn is `Form:`, the field list as JSON, a blank line, `Message:` and 
 |---|---|---|
 | `food_order_1` | Bhai 2 anda shami burger aur ek lassi bhej dein, Flat 6 Sunehri Heights, 0300 0000555, cash dunga | A complete order with a list |
 | `repair_1` | mere Tecno ka mic kaam nahi kar raha, 3 hazar tak theek ho jaye ga? | `phone` is missing, so ask. `handover` is optional, so don't |
-| `tailoring_1` | ek kurta silwana hai jumme tak. nahi balke do kurte, aur itwar tak de dein. naam Sadia | A changed mind: 2, "kurte", "itwar" |
+| `tailoring_1` | ek kurta silwana hai jumme tak. nahi balke do kurte, aur itwar tak de dein. naam Sumbul | A changed mind: 2, "kurte", "itwar" |
 | `ledger_1` | salam, yeh app kis ne banayi hai? | Not a request |
 
 **Why these choices**
