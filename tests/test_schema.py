@@ -4,6 +4,7 @@ import pytest
 
 from helpers import FIXTURES, FOOD, REPAIR, REPAIR_MSG, REPAIR_OK, change
 from schema import (
+    answer_json_schema,
     business_of, clean_text, find_schema, label_problems, load_schema, shape_problems,
 )
 
@@ -160,3 +161,7 @@ def test_the_examples_below_start_out_correct():
 def test_each_label_rule_works_alone(message, answer, expected):
     problems = label_problems(FOOD, message, answer)
     assert len(problems) == 1 and expected in problems[0]
+
+
+def test_the_reply_fills_in_the_form_before_judging_it():
+    assert list(answer_json_schema(REPAIR)["properties"]) == ["data", "missing", "status", "question"]

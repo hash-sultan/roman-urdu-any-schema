@@ -161,10 +161,14 @@ Include about 25% with missing details and 10% unrelated messages.
 |---|---|---|
 | Model to train | Qwen3-1.7B | Munshi and the tailor project use it, so comparisons are fairer |
 | Second training run | Qwen3.5-2B | Checks whether a newer base helps. Only if time allows |
-| Large model for comparison | Qwen3.5-27B, compressed to 4-bit | Should fit across Kaggle's two GPUs, but this must be tested |
+| Large model for comparison | Qwen3.5-27B, compressed to 4-bit (16.7 GB) | Should fit across Kaggle's two GPUs, but this must be tested. The official 4-bit version is 30.3 GB, too big to leave room for working |
 | Message writer | A large Gemma 4 model | A different family from the comparison model, so neither has an unfair link to the data |
 
 All were listed as Apache 2.0 when checked. Confirm on each official model page before use, because the published model depends on it.
+
+**Running models:** llama.cpp runs all five systems, so differences come from the models and not the software. Training still uses Transformers, so a trained model needs one extra conversion step. The small models run at 8-bit and the large one at 4-bit. The exact files and versions are in `src/predict.py`.
+
+**Prompt:** we try at most three versions of the instructions on the development set, and log each one in `results/stage3/prompts.md`. All five systems then use the winner. Models don't think aloud and always pick their most likely answer, so results can be repeated.
 
 **Training method:** LoRA, with learning applied only to the answer and not the prompt. Save progress regularly so a stopped Kaggle session loses little.
 
@@ -189,7 +193,7 @@ All were listed as Apache 2.0 when checked. Confirm on each official model page 
 | **Small model trained on varied field lists** | Our model |
 | Large model, untrained, with the same examples | The target to approach |
 
-All five use forced-valid JSON, so the comparison is about understanding and not formatting. The two trained versions use the same number of training messages.
+The examples come from training business types only. All five use forced-valid JSON, so the comparison is about understanding and not formatting. The two trained versions use the same number of training messages.
 
 Existing projects are compared only on the business type each was built for. Testing them on others would be unfair.
 
@@ -217,6 +221,8 @@ Each stage ends with something you can show. I've left out dates because I don't
 | 7. Release | Model, data, demo, video and write-up published |
 
 **Decision points**
+
+With only 60 development messages these are warnings, not proof: a score of 70% could really be anywhere from 57% to 80%.
 - **After stage 3:** if the untrained small model is already within 5 points of the large one, the task is too easy. Make the messages and field lists harder.
 - **After stage 3:** if the large model scores below 50%, check the labels and rules before blaming the models.
 - **After stage 4:** if there is no improvement on the development set, fix the data before spending more GPU time.
@@ -244,15 +250,17 @@ roman-urdu-extractor/
     generate.py         makes training messages
     validate.py         rejects bad ones
     train.py            LoRA training
+    prompt.py           the instructions and examples every model gets
     predict.py          runs any model
     score.py            all scores and margins
+    report.py           compares the systems and lists their mistakes
   notebooks/kaggle.ipynb   thin wrapper that calls src/
   demo/app.py
   tests/
   results/              saved outputs from every run
 ```
 
-**Tools:** Python, Hugging Face Transformers, PEFT and TRL, a forced-JSON library, pytest and Gradio.
+**Tools:** Python, llama.cpp to run models (it also forces valid JSON), Hugging Face Transformers, PEFT and TRL to train them, pytest and Gradio.
 
 **Who does what**
 - **Claude Code:** code, tests, scoring and documentation

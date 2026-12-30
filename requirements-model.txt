@@ -1,0 +1,3 @@
+# Only needed to run models. The tests and the scoring don't use these.
+llama-cpp-python==0.3.38
+huggingface-hub==2.8.0

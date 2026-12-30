@@ -1,6 +1,7 @@
 """Turns label files into the locked test sets.
 
     python src/testset.py check       look for mistakes in the packs so far
+    python src/testset.py dev         write only the development set
     python src/testset.py agreement   compare the two labellers, once
     python src/testset.py build       write the test sets
     python src/testset.py lock        build them and save their fingerprints
@@ -12,6 +13,7 @@ import json
 import re
 import sys
 from collections import Counter
+from collections.abc import Iterable
 from pathlib import Path
 
 from cards import ROOT, Card, has_real_number, load_cards
@@ -157,11 +159,25 @@ def agreement(first: list[dict], second: list[dict], schemas: Path) -> dict:
 def build(root: Path) -> dict[str, int]:
     """Write the test sets. Returns how many messages each one has."""
     _refuse_if_locked(root)
+    return _write_sets(root, OUTPUTS)
+
+
+def build_dev(root: Path) -> int:
+    """Write only the development set. Returns how many messages it has.
+
+    It isn't locked, so a wrong label can still be corrected later.
+    """
+    return _write_sets(root, ["dev"])["dev"]
+
+
+def _write_sets(root: Path, names: Iterable[str]) -> dict[str, int]:
+    """Check every pack these sets need, then write the sets."""
     cards = load_cards(root / "data" / "cards.csv")
+    set_of = {card.id: card.set for card in cards}
+    files = label_files(root / "data" / "labels", cards)
     rows: list[dict] = []
     packs_by_writer: Counter[str] = Counter()
-    files = label_files(root / "data" / "labels", cards)
-    for pack in sorted({card.pack for card in cards}):
+    for pack in sorted({card.pack for card in cards if card.set in names}):
         if pack not in files:
             if all(card.set == "a" for card in cards if card.pack == pack):
                 continue  # if we run short of writers, Test A is the one that shrinks
@@ -175,12 +191,11 @@ def build(root: Path) -> dict[str, int]:
         if count > MAX_PACKS_PER_WRITER:
             raise ValueError(f"{writer} wrote {count} packs. The limit is {MAX_PACKS_PER_WRITER}")
 
-    set_of = {card.id: card.set for card in cards}
     counts = {}
-    for name, file_name in OUTPUTS.items():
+    for name in names:
         chosen = [row for row in rows if set_of[row["id"]] == name]
         text = "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in chosen)
-        (root / "data" / file_name).write_text(text, encoding="utf-8", newline="\n")
+        (root / "data" / OUTPUTS[name]).write_text(text, encoding="utf-8", newline="\n")
         counts[name] = len(chosen)
     return counts
 
@@ -268,13 +283,17 @@ def _build() -> None:
         print(f"{OUTPUTS[name]}: {count} messages")
 
 
+def _dev() -> None:
+    print(f"{OUTPUTS['dev']}: {build_dev(ROOT)} messages")
+
+
 def _lock() -> None:
     lock(ROOT)
     print("Locked. Put the files on GitHub now, before any training. README.md has the commands.")
 
 
 def main(argv: list[str] | None = None) -> None:
-    commands = {"check": _check, "agreement": _agreement, "build": _build, "lock": _lock}
+    commands = {"check": _check, "dev": _dev, "agreement": _agreement, "build": _build, "lock": _lock}
     parser = argparse.ArgumentParser(description="Check, compare, build and lock the test sets.")
     parser.add_argument("command", choices=commands)
     args = parser.parse_args(argv)

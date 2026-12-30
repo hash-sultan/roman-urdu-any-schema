@@ -4,8 +4,9 @@ A small open model that turns Roman Urdu messages into structured data, includin
 - [DESIGN.md](DESIGN.md): what we're building and why
 - [Stage 1 plan](docs/superpowers/plans/2026-12-30-stage-1-setup-and-scoring.md): how scoring works, and the reason for each choice
 - [Stage 2 plan](docs/superpowers/plans/2026-12-30-stage-2-test-data.md): how the test messages are collected, labelled and locked
+- [Stage 3 plan](docs/superpowers/plans/2026-12-30-stage-3-starting-scores.md): how untrained models are measured, and why that comes first
 
-**Status:** stage 2 of 7 (test data). The tools are ready, and the messages still need to be collected. No model has been trained yet.
+**Status:** stage 3 of 7 (starting scores). The tools for stages 2 and 3 are ready. The test messages still need to be collected, and no model has been scored or trained yet.
 
 ## Set up
 
@@ -47,7 +48,15 @@ Add `--compare-to FILE` to compare with another system's outputs, and `--save FI
 python src/testset.py check
 ```
 
-`check` looks for mistakes, and works with only some of the packs done. When everything is labelled, run these in order:
+`check` looks for mistakes, and works with only some of the packs done.
+
+```bash
+python src/testset.py dev
+```
+
+`dev` writes the development set, `data/dev.jsonl`. It needs only packs 1 to 3, and you can run it again after correcting a label.
+
+When everything is labelled, run these in order:
 
 ```bash
 python src/testset.py agreement
@@ -81,6 +90,45 @@ git push
 4. Score every system again, not only ours.
 
 Git keeps the old version, so anyone can see what changed.
+
+## Run the models
+
+This measures how well untrained models do. It uses Kaggle's free graphics cards.
+
+1. On [Kaggle](https://www.kaggle.com), create a notebook and import `notebooks/kaggle.ipynb`.
+2. In its settings, choose **GPU T4 x2** and turn the internet on.
+3. Run everything up to and including section 4. That's a trial on four hand-made messages, and shows whether the large model fits.
+4. Once `data/dev.jsonl` is on GitHub, run the whole notebook.
+5. Download `stage3.zip` and unzip it in this folder, so the files land in `results/stage3/`.
+6. Read every mistake in `results/stage3/mistakes.md`. Sort each one: wrong label, unclear rule, or model error.
+7. Add the scores to `results/stage3/prompts.md`.
+
+To try the small model on your own computer, without a graphics card:
+
+```bash
+pip install -r requirements-model.txt
+```
+
+```bash
+python src/predict.py small --gold tests/fixtures/gold.jsonl --schemas tests/fixtures/schemas --folder trial
+```
+
+```bash
+python src/report.py trial --gold tests/fixtures/gold.jsonl --schemas tests/fixtures/schemas
+```
+
+The first command may need a C++ compiler, and the second downloads a 1.8 GB model. If a run stops, repeat the same command and it carries on.
+
+### Changing the prompt
+
+We allow three versions at most.
+
+1. Move the old files from `results/stage3/` into `results/stage3/try-1/`, except `prompts.md`. A run refuses to mix two prompts.
+2. Edit `INSTRUCTIONS` in `src/prompt.py`.
+3. Run `pytest`. It fails and shows the new prompt's code. Add a line with that code to `results/stage3/prompts.md`.
+4. **Put all of this on GitHub.** Kaggle gets the code from there, so without this step it would run the old prompt again.
+5. Start a new Kaggle session and run the whole notebook.
+6. Check that the results page shows the new code at the top.
 
 ## If you change the cards or field lists
 
