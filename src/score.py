@@ -1,10 +1,21 @@
-"""Marks model answers against the correct answers."""
+"""Marks model answers against the correct answers.
 
+    python src/score.py --gold FILE --outputs FILE --schemas DIR
+
+Models are never run here. They save their raw text to a file and this program
+marks the file, so a fix to the scoring never means running a model again.
+"""
+
+import argparse
 import json
+import math
+import random
+import sys
 from collections import Counter
 from dataclasses import dataclass
+from pathlib import Path
 
-from schema import clean_text, shape_problems
+from schema import clean_text, label_problems, load_schema, shape_problems
 
 
 @dataclass
@@ -137,3 +148,187 @@ def _invented_rate(scores: list[MessageScore]) -> dict:
 def _rate(count: int, total: int) -> dict:
     """With nothing to count, the rate is unknown. It is not 0% or 100%."""
     return {"count": count, "total": total, "rate": count / total if total else None}
+
+
+def score_margin(right: int, total: int) -> tuple[float, float]:
+    """The 95% margin for one score, using the Wilson formula.
+
+    Unlike the simplest textbook formula, it doesn't claim perfect certainty
+    when a model gets everything right or everything wrong.
+    """
+    z = 1.96  # covers the middle 95% of a bell curve
+    p = right / total
+    shrink = 1 + z**2 / total
+    centre = (p + z**2 / (2 * total)) / shrink
+    half_width = z * math.sqrt(p * (1 - p) / total + z**2 / (4 * total**2)) / shrink
+    return max(0.0, centre - half_width), min(1.0, centre + half_width)
+
+
+def difference_margin(
+    ours: list[bool], other: list[bool], rounds: int = 10_000, seed: int = 0
+) -> tuple[float, float]:
+    """The 95% margin for (our score - the other score), using a paired bootstrap.
+
+    Both lists must cover the same messages in the same order. We redraw the
+    test set at random many times, allowing repeats, and see how much the gap
+    between the two systems moves.
+    """
+    gaps = [int(a) - int(b) for a, b in zip(ours, other, strict=True)]
+    rng = random.Random(seed)
+    results = sorted(
+        sum(rng.choices(gaps, k=len(gaps))) / len(gaps) for _ in range(rounds)
+    )
+    return results[int(0.025 * rounds)], results[int(0.975 * rounds) - 1]
+
+
+def score_files(gold: Path, outputs: Path, schemas: Path) -> dict[str, MessageScore]:
+    """Mark a file of outputs. Raises ValueError rather than skip any message."""
+    gold_rows = _read_rows(gold, needs={"schema": str, "message": str, "accepted": list})
+    output_rows = _read_rows(outputs, needs={"output": str})
+    if not gold_rows:
+        raise ValueError(f"{gold}: there are no messages to score")
+
+    skipped = [id for id in gold_rows if id not in output_rows]
+    unknown = [id for id in output_rows if id not in gold_rows]
+    if skipped:
+        raise ValueError(f"{outputs}: no output for {', '.join(skipped)}")
+    if unknown:
+        raise ValueError(f"{outputs}: not in the test set: {', '.join(unknown)}")
+
+    field_lists = {
+        name: load_schema(Path(schemas) / f"{name}.json")
+        for name in {row["schema"] for row in gold_rows.values()}
+    }
+    scores = {}
+    for id, row in gold_rows.items():
+        schema = field_lists[row["schema"]]
+        if not row["accepted"]:
+            raise ValueError(f"{gold}: {id} has no correct answer")
+        for answer in row["accepted"]:
+            problems = label_problems(schema, row["message"], answer)
+            if problems:
+                raise ValueError(f"{gold}: the correct answer for {id} is wrong: "
+                                 + "; ".join(problems))
+        scores[id] = score_message(schema, row["accepted"], output_rows[id]["output"])
+    return scores
+
+
+def _read_rows(path: Path, needs: dict[str, type]) -> dict[str, dict]:
+    """Read a file with one JSON object per line, keyed by message ID."""
+    rows = {}
+    for number, line in enumerate(Path(path).read_text(encoding="utf-8").split("\n"), start=1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError as error:
+            raise ValueError(f"{path}: line {number} is not valid JSON: {error}") from error
+        if not isinstance(row, dict) or not isinstance(row.get("id"), str):
+            raise ValueError(f"{path}: line {number} needs a text 'id'")
+        for key, kind in needs.items():
+            if not isinstance(row.get(key), kind):
+                raise ValueError(f"{path}: {row['id']} needs a {kind.__name__} '{key}'")
+        if row["id"] in rows:
+            raise ValueError(f"{path}: {row['id']} appears twice")
+        rows[row["id"]] = row
+    return rows
+
+
+def build_report(gold: Path, outputs: Path, schemas: Path, compare_to: Path | None) -> dict:
+    """Everything we publish about one run."""
+    scores = score_files(gold, outputs, schemas)
+
+    by_business: dict[str, list[MessageScore]] = {}
+    for id, row in _read_rows(gold, needs={"schema": str}).items():
+        by_business.setdefault(row["schema"], []).append(scores[id])
+
+    report = {
+        "overall": _summary_with_margin(list(scores.values())),
+        "by_business": {
+            name: _summary_with_margin(group) for name, group in by_business.items()
+        },
+    }
+    if compare_to:
+        ours = [score.exact for score in scores.values()]
+        other = [score.exact for score in score_files(gold, compare_to, schemas).values()]
+        report["difference"] = {
+            "compared_to": str(compare_to),
+            "exact_match": (sum(ours) - sum(other)) / len(ours),
+            "margin": difference_margin(ours, other),
+        }
+    return report
+
+
+def _summary_with_margin(scores: list[MessageScore]) -> dict:
+    summary = summarise(scores)
+    exact = summary["exact_match"]
+    exact["margin"] = score_margin(exact["count"], exact["total"])
+    return summary
+
+
+LABELS = {
+    "exact_match": "Exact match",
+    "field_accuracy": "Fields right",
+    "status_accuracy": "Status right",
+    "invented": "Invented values",
+    "invented_requests_only": "Invented values (requests only)",
+    "missing_caught": "Missing fields caught",
+    "missing_flagged_wrongly": "Missing fields flagged wrongly",
+    "valid": "Readable output",
+}
+
+
+def _print_report(report: dict) -> None:
+    print("Overall")
+    for name, label in LABELS.items():
+        print(f"  {label:<32}{_show(report['overall'][name])}")
+
+    print("\nBy business type. Small groups: treat these as hints.")
+    for business, summary in report["by_business"].items():
+        print(f"  {business:<32}{_show(summary['exact_match'])}")
+        for field, rate in summary["per_field"].items():
+            print(f"    {field:<30}{_show(rate)}")
+
+    if "difference" in report:
+        difference = report["difference"]
+        low, high = difference["margin"]
+        print(f"\nExact match compared to {difference['compared_to']}")
+        print(f"  {difference['exact_match'] * 100:+.1f} points "
+              f"(95% margin {low * 100:+.1f} to {high * 100:+.1f})")
+        if low <= 0 <= high:
+            print("  The margin includes zero. Don't claim a difference.")
+        else:
+            print("  The margin excludes zero.")
+
+
+def _show(rate: dict) -> str:
+    if rate["rate"] is None:
+        return "n/a"
+    text = f"{rate['count']}/{rate['total']} ({rate['rate']:.1%})"
+    if "margin" in rate:
+        low, high = rate["margin"]
+        text += f", 95% margin {low:.1%} to {high:.1%}"
+    return text
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Mark model outputs against correct answers.")
+    parser.add_argument("--gold", type=Path, required=True, help="correct answers (.jsonl)")
+    parser.add_argument("--outputs", type=Path, required=True, help="model outputs (.jsonl)")
+    parser.add_argument("--schemas", type=Path, required=True, help="folder of field lists")
+    parser.add_argument("--compare-to", type=Path, help="another system's outputs (.jsonl)")
+    parser.add_argument("--save", type=Path, help="also save the report as JSON")
+    args = parser.parse_args(argv)
+
+    try:
+        report = build_report(args.gold, args.outputs, args.schemas, args.compare_to)
+    except (ValueError, OSError) as error:
+        sys.exit(f"Scoring stopped. {error}")
+
+    _print_report(report)
+    if args.save:
+        args.save.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

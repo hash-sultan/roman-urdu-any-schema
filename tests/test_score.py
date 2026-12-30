@@ -1,9 +1,13 @@
+import copy
 import json
 
 import pytest
 
+import score
 from helpers import FIXTURES, FOOD, REPAIR, REPAIR_OK, change
-from score import same_value, score_message, summarise
+from score import (
+    difference_margin, same_value, score_files, score_margin, score_message, summarise,
+)
 
 TEXT, NUMBER = {"type": "text"}, {"type": "number"}
 CHOICE, ITEMS = FOOD["payment"], FOOD["items"]
@@ -14,6 +18,12 @@ GOLD, MIXED = (
     [json.loads(line) for line in (FIXTURES / name).read_text().splitlines()]
     for name in ("gold.jsonl", "mixed_outputs.jsonl")
 )
+
+MIXED_ARGS = [
+    "--gold", str(FIXTURES / "gold.jsonl"),
+    "--outputs", str(FIXTURES / "mixed_outputs.jsonl"),
+    "--schemas", str(FIXTURES / "schemas"),
+]
 
 
 def mixed_scores():
@@ -123,3 +133,122 @@ def test_either_fair_answer_is_accepted_but_not_a_mix():
 def test_nothing_to_count_gives_none():
     s = summarise([score_repair(json.dumps(REPAIR_OK))])
     assert s["missing_caught"] == {"count": 0, "total": 0, "rate": None}
+
+
+def write_rows(path, rows):
+    path.write_text("\n".join(json.dumps(row) for row in rows), encoding="utf-8")
+    return path
+
+
+@pytest.fixture
+def run(tmp_path):
+    def run(gold, outputs):
+        return score_files(
+            write_rows(tmp_path / "gold.jsonl", gold),
+            write_rows(tmp_path / "outputs.jsonl", outputs),
+            FIXTURES / "schemas",
+        )
+    return run
+
+
+def test_score_margin():
+    assert score_margin(105, 150) == pytest.approx((0.622, 0.768), abs=0.001)
+    assert score_margin(50, 50) == pytest.approx((0.929, 1.0), abs=0.001)
+    assert score_margin(0, 50) == pytest.approx((0.0, 0.071), abs=0.001)
+
+
+def test_clear_improvement_excludes_zero():
+    low, high = difference_margin([True] * 105 + [False] * 45, [True] * 75 + [False] * 75)
+    assert 0 < low < 0.20 < high
+
+
+def test_tiny_improvement_includes_zero():
+    ours = [True] * 11 + [False] * 10 + [True] * 129
+    other = [False] * 11 + [True] * 10 + [True] * 129
+    low, high = difference_margin(ours, other)
+    assert low < 0 < high
+
+
+def test_same_files_give_the_same_margin():
+    ours, other = [True, False] * 50, [False, True, True, False] * 25
+    assert difference_margin(ours, other) == difference_margin(ours, other)
+
+
+def test_outputs_can_be_in_any_order(run):
+    scores = run(GOLD, MIXED[::-1])
+    assert list(scores) == ["m1", "m2", "m3", "m4"]
+    assert [s.exact for s in scores.values()] == [True, False, False, False]
+
+
+@pytest.mark.parametrize("outputs, named", [
+    (MIXED[:3], "m4"),                                       # one message skipped
+    (MIXED + [MIXED[0]], "m1"),                              # one answered twice
+    (MIXED + [{"id": "m9", "output": "{}"}], "m9"),          # not in the test set
+    (MIXED[:3] + [{"id": "m4", "output": None}], "m4"),      # nothing was saved
+])
+def test_outputs_must_match_the_test_set(run, outputs, named):
+    with pytest.raises(ValueError, match=named):
+        run(GOLD, outputs)
+
+
+def test_a_wrong_label_stops_scoring_and_names_the_message(run):
+    bad = copy.deepcopy(GOLD)
+    bad[2]["accepted"][0]["data"]["device"] = "laptop"
+    with pytest.raises(ValueError, match="m3"):
+        run(bad, MIXED)
+
+
+def test_a_message_with_no_correct_answer_stops_scoring(run):
+    bad = copy.deepcopy(GOLD)
+    bad[1]["accepted"] = []
+    with pytest.raises(ValueError, match="m2"):
+        run(bad, MIXED)
+
+
+def test_an_empty_test_set_stops_scoring(run):
+    with pytest.raises(ValueError, match="no messages"):
+        run([], [])
+
+
+def test_command_prints_and_saves_the_report(tmp_path, capsys):
+    saved = tmp_path / "report.json"
+    score.main(MIXED_ARGS + ["--save", str(saved)])
+    assert "1/4" in capsys.readouterr().out
+    report = json.loads(saved.read_text())
+    assert report["overall"]["exact_match"]["count"] == 1
+    assert report["overall"]["exact_match"]["margin"] == pytest.approx([0.046, 0.699], abs=0.001)
+    assert report["by_business"]["repair"]["exact_match"]["total"] == 2
+    assert "difference" not in report
+
+
+def test_command_shows_na_when_there_is_nothing_to_count(tmp_path, capsys):
+    gold = write_rows(tmp_path / "gold.jsonl", GOLD[:1])
+    outputs = write_rows(tmp_path / "outputs.jsonl", MIXED[:1])
+    score.main(["--gold", str(gold), "--outputs", str(outputs),
+                "--schemas", str(FIXTURES / "schemas")])
+    assert "n/a" in capsys.readouterr().out
+
+
+def test_command_compares_two_systems(tmp_path, capsys):
+    perfect = [{"id": row["id"], "output": json.dumps(row["accepted"][0])} for row in GOLD]
+    ours = write_rows(tmp_path / "ours.jsonl", perfect)
+    saved = tmp_path / "report.json"
+    args = MIXED_ARGS.copy()
+    args[3] = str(ours)
+    score.main(args + ["--compare-to", MIXED_ARGS[3], "--save", str(saved)])
+    difference = json.loads(saved.read_text())["difference"]
+    assert difference["exact_match"] == 0.75                 # 4/4 against 1/4
+    assert difference["margin"][0] > 0
+    assert "+75.0 points" in capsys.readouterr().out
+
+
+def test_command_warns_when_the_difference_could_be_luck(capsys):
+    score.main(MIXED_ARGS + ["--compare-to", MIXED_ARGS[3]])
+    assert "Don't claim" in capsys.readouterr().out
+
+
+def test_command_explains_a_problem_without_a_crash_report(tmp_path):
+    args = MIXED_ARGS.copy()
+    args[3] = str(write_rows(tmp_path / "short.jsonl", MIXED[:3]))
+    with pytest.raises(SystemExit, match="m4"):
+        score.main(args)
