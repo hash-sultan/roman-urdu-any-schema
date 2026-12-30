@@ -1,0 +1,7 @@
+{
+  "shipments": {"type": "list", "required": true, "items": {"contents": {"type": "text"}, "quantity": {"type": "number"}}},
+  "destination_city": {"type": "text", "required": true},
+  "sender_name": {"type": "text", "required": true},
+  "speed": {"type": "choice", "options": ["same day", "overnight", "standard"], "required": false},
+  "cash_to_collect": {"type": "number", "required": false}
+}

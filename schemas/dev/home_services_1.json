@@ -1,0 +1,7 @@
+{
+  "service": {"type": "choice", "options": ["plumber", "electrician", "carpenter", "AC technician"], "required": true},
+  "problem": {"type": "text", "required": true},
+  "address": {"type": "text", "required": true},
+  "phone": {"type": "text", "required": true},
+  "when": {"type": "text", "required": false}
+}

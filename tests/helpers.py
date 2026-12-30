@@ -4,7 +4,8 @@ import copy
 import json
 from pathlib import Path
 
-FIXTURES = Path(__file__).parent / "fixtures"
+ROOT = Path(__file__).parent.parent
+FIXTURES = ROOT / "tests" / "fixtures"
 FOOD = json.loads((FIXTURES / "schemas" / "food_order.json").read_text())
 REPAIR = json.loads((FIXTURES / "schemas" / "repair.json").read_text())
 

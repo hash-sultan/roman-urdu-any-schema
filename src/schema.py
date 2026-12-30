@@ -21,7 +21,10 @@ STATUSES = ("complete", "needs_info", "not_a_request")
 
 def load_schema(path: Path) -> dict:
     """Read a field list from a file. Raises ValueError if it is badly written."""
-    schema = json.loads(Path(path).read_text(encoding="utf-8"))
+    try:
+        schema = json.loads(Path(path).read_text(encoding="utf-8"))
+    except json.JSONDecodeError as error:
+        raise ValueError(f"{path}: not valid JSON: {error}") from error
     if not isinstance(schema, dict) or not schema:
         raise ValueError(f"{path}: a field list needs at least one field")
     for name, field in schema.items():
@@ -29,6 +32,19 @@ def load_schema(path: Path) -> dict:
         if not isinstance(field.get("required"), bool):
             raise ValueError(f"{path}: {name}: 'required' must be true or false")
     return schema
+
+
+def find_schema(folder: Path, name: str) -> dict:
+    """Load a field list by name, wherever it is inside the folder."""
+    matches = sorted(Path(folder).rglob(f"{name}.json"))
+    if len(matches) != 1:
+        raise ValueError(f"{folder}: found {len(matches)} field lists called {name}, need 1")
+    return load_schema(matches[0])
+
+
+def business_of(schema_name: str) -> str:
+    """clinic_1 and clinic_2 are two field lists for the same business: clinic."""
+    return re.sub(r"_\d+$", "", schema_name)
 
 
 def _check_field(where: str, field: object, inside_list: bool) -> None:

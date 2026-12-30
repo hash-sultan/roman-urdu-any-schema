@@ -1,0 +1,361 @@
+id,set,pack,schema,kind,situation
+dev-001,dev,1,home_services_1,complete,"Water drips from your indoor AC unit onto the bed. You want it fixed this evening. Flat 5, Block E, Kashmir Mor. 0332 0000236."
+dev-002,dev,1,home_services_2,missing_details,"Your ceiling plaster is falling and it's very urgent. You say you're near the big mosque, with no area name. You don't say when."
+dev-003,dev,1,home_services_1,complete,"You want your AC serviced before summer. No particular day. 176-B, Chaman Colony. 0315 0000402."
+dev-004,dev,1,home_services_1,missing_details,A drawer in your cupboard is stuck. You say you live at the same address as last time. Your number is 0338 0000806.
+dev-005,dev,1,home_services_1,unrelated,You want to know which areas of the city they work in. You don't need a job done right now.
+dev-006,dev,1,home_services_1,missing_details,You're in a hurry. You say only that there's water all over the kitchen floor and someone must come now.
+dev-007,dev,1,home_services_1,complete,"A socket in your lounge gives off sparks. You need an electrician quickly. You're at Flat 33, Block A, Gulmohar Town, number 0322 0000140."
+dev-008,dev,1,home_services_1,missing_details,"Your fan is making a noise. You say they already have your number, and your address is House 56, Street 10, Gulmohar Town."
+dev-009,dev,1,home_services_2,complete,Your garden needs to be cleared of weeds. You're in Gulmohar Town. Sunday morning. It isn't urgent.
+dev-010,dev,1,home_services_2,complete,You want the wiring in your shop checked. The shop is in Naya Bazaar. Tomorrow would be good.
+dev-011,dev,1,home_services_1,complete,"Your main door doesn't close properly because the wood has swollen. You want a carpenter. Flat 30, Block C, Chaman Colony. 0341 0000114."
+dev-012,dev,1,home_services_1,complete,"The doorbell and the gate light have both stopped working. You need an electrician. Flat 35, Block B, Kashmir Mor. 0304 0000348."
+dev-013,dev,1,home_services_1,missing_details,"You just ask for an electrician to come to House 38, Street 8, Kashmir Mor and give your number, 0339 0000825. You don't say what is wrong."
+dev-014,dev,1,home_services_2,unrelated,"Ask if they are hiring, because your brother is looking for work."
+dev-015,dev,1,home_services_1,complete,"Half of your house has no electricity, although the neighbours have it. You're at 113-C, Noor Block. Your number is 0304 0000986."
+dev-016,dev,1,home_services_1,missing_details,You ask if a carpenter is free tomorrow. You give no other details.
+dev-017,dev,1,home_services_1,missing_details,"Your AC trips after ten minutes. You give your number, 0328 0000279, but forget to say where you live."
+dev-018,dev,1,home_services_1,complete,"Your geyser's pipe is leaking hot water. You need a plumber as soon as possible. Flat 25, Block C, Gulmohar Town. 0348 0000586."
+dev-019,dev,1,home_services_1,complete,"Your wooden bed makes a loud noise and one leg is loose. You're at Flat 8, Block E, Rehmat Nagar, number 0322 0000486. You're free after Friday prayers."
+dev-020,dev,1,home_services_1,missing_details,"Something in your house needs repairing. You ask them to send a man to House 9, Street 4, Sitara Town and call you on 0329 0000744. You don't say what it is."
+dev-021,dev,2,home_services_1,complete,"The outdoor unit of your AC makes a grinding sound. You're at Flat 37, Block C, Shaheen Park. Phone 0339 0000794. Tomorrow after 4 suits you."
+dev-022,dev,2,home_services_1,complete,"The flush in your bathroom doesn't stop running. You live at Flat 11, Block E, Sitara Town. Your number is 0303 0000547."
+dev-023,dev,2,home_services_2,complete,You need the kitchen exhaust fan replaced. You're in Naya Bazaar. Tuesday. One and a half thousand is your limit.
+dev-024,dev,2,home_services_2,complete,You want the whole house deep cleaned before a wedding. You're in Noor Block. Thursday. Up to 12 thousand.
+dev-025,dev,2,home_services_1,complete,"The kitchen tap at your house has been leaking since morning and you want a plumber today. You live at House 146, Street 2, Sitara Town. Your number is 0306 0000512."
+dev-026,dev,2,home_services_2,missing_details,You want your walls painted and you can spend 20 thousand. You don't say where you live or when.
+dev-027,dev,2,home_services_1,unrelated,Greet the business and ask how they are. You don't ask for anything.
+dev-028,dev,2,home_services_1,complete,"Your water motor runs but no water reaches the roof tank. You think it's a plumber's job. Flat 34, Block E, Gulmohar Town. 0318 0000271."
+dev-029,dev,2,home_services_1,complete,"Your kitchen cabinet door has come off its hinge. Ask for a carpenter on Sunday. House 57, Street 22, Kashmir Mor, number 0318 0000335."
+dev-030,dev,2,home_services_2,unrelated,You messaged the wrong number. You meant to write to your cousin about dinner.
+dev-031,dev,2,home_services_2,missing_details,You need someone in Bahar Colony on Monday. You forget to say what for.
+dev-032,dev,2,home_services_2,complete,"Your gate has rusted and must be welded. You're in Shaheen Park. It's urgent, so today if possible."
+dev-033,dev,2,home_services_2,complete,You want a wall knocked down between two rooms. You're in Chaman Colony. Any day next week.
+dev-034,dev,2,home_services_2,complete,You want two rooms painted. You're in Gulmohar Town and Monday suits you. You can spend 25 thousand.
+dev-035,dev,2,home_services_1,complete,"There's a wet patch spreading on your wall and you think a pipe has burst inside it. Flat 31, Block A, Chaman Colony, 0309 0000831. You want someone the day after tomorrow."
+dev-036,dev,2,home_services_2,complete,You want your sofa washed at home. You're in Sitara Town. The day after tomorrow. 3500 rupees at most.
+dev-037,dev,2,home_services_1,unrelated,You're advertising your own paint shop to them and offering a discount.
+dev-038,dev,2,home_services_2,complete,You need curtain rails fitted in three rooms. You're in Sitara Town. Any time on Sunday. Your budget is two and a half thousand.
+dev-039,dev,2,home_services_1,complete,"The breaker trips every time you switch on the iron. You want someone tonight. 32-C, Anmol Gardens. 0338 0000133."
+dev-040,dev,2,home_services_1,complete,"You bought a new ceiling fan and want an electrician to fit it. Any day this week is fine. Flat 2, Block C, Shaheen Park. 0316 0000818."
+dev-041,dev,3,home_services_2,complete,You need a CCTV camera put up at your gate. You're in Gulmohar Town. Saturday. You don't mention money.
+dev-042,dev,3,home_services_1,missing_details,"Your washbasin is cracked and leaking. You give your address, Flat 28, Block B, Noor Block, but forget to give a phone number."
+dev-043,dev,3,home_services_1,complete,"The bathroom drain is blocked and water is standing. Ask for a plumber tomorrow morning. Flat 17, Block E, Shaheen Park, phone 0332 0000507."
+dev-044,dev,3,home_services_2,complete,"You want a leaking roof sealed before the rain. You're in Rehmat Nagar. Tomorrow, very urgent. You have 15 thousand."
+dev-045,dev,3,home_services_2,complete,A tree in your yard has to be cut because it touches the electric wires. You're in Bahar Colony. It's urgent and you want it done today.
+dev-046,dev,3,home_services_2,complete,You want termite treatment for the ground floor. You're in Noor Block. Wednesday. There's no rush.
+dev-047,dev,3,home_services_2,missing_details,You ask how much they'd charge for putting up two shelves. You give no area or day.
+dev-048,dev,3,home_services_2,complete,You want a false ceiling in the drawing room. You're in Sitara Town. The first of next month. About 80 thousand.
+dev-049,dev,3,home_services_2,complete,You need a new water pump installed. You're in Bahar Colony. Tomorrow morning. Your budget is 5 or 6 thousand for the labour.
+dev-050,dev,3,home_services_2,complete,You want a UPS connected to your house wiring. You're in Noor Block. Saturday or Sunday. Your budget is 4 thousand.
+dev-051,dev,3,home_services_2,missing_details,You want your carpets washed. You're in Shaheen Park. You don't mention any day.
+dev-052,dev,3,home_services_2,missing_details,You want solar panels cleaned. You're in Chaman Colony. You forget to say which day.
+dev-053,dev,3,home_services_2,unrelated,Thank them for the good work they did last week. You don't need anything now.
+dev-054,dev,3,home_services_2,complete,Your bathroom needs new tiles. You're in Chaman Colony. Start next Monday. Your budget is around 60 to 70 thousand.
+dev-055,dev,3,home_services_2,complete,You need four chairs repaired. You're in Rehmat Nagar. Friday evening.
+dev-056,dev,3,home_services_2,missing_details,You ask for a gas heater to be fitted tomorrow. You forget to name your area.
+dev-057,dev,3,home_services_1,complete,"Your mother's house has a broken window frame. Send a carpenter to her place at 84-A, Anmol Gardens. The number to call is 0331 0000672."
+dev-058,dev,3,home_services_1,complete,"Your bedroom AC runs but doesn't cool. Ask for someone to look at it on Saturday. Address: House 149, Street 8, Mehran View. Phone: 0318 0000414."
+dev-059,dev,3,home_services_2,missing_details,You say you have some small jobs around the house and ask them to come on Sunday. You're in Noor Block. You don't say what the jobs are.
+dev-060,dev,3,home_services_2,complete,Your roof tank needs cleaning. You're in Shaheen Park. You'd like it done on Friday. It isn't urgent.
+b-001,b,4,courier_1,complete,"Send flowers from the shop near Noor Block gate to House 157, Street 5, Chaman Colony. The receiver's number is 0310 0000461. They're a surprise."
+b-002,b,4,clinic_1,complete,Book your uncle with Dr Tahir on Friday before prayers. 0330 0000662.
+b-003,b,4,salon_2,complete,You want your hair rebonded next Wednesday. Say you're a woman. Your budget is 10 to 12 thousand.
+b-004,b,4,salon_2,missing_details,You want a haircut tomorrow. You don't say who it's for.
+b-005,b,4,clinic_1,missing_details,You ask if you can get an appointment with Dr Lubna. You say nothing else.
+b-006,b,4,courier_1,complete,"Your sister forgot her passport. Take it from House 142, Street 19, Noor Block to the airport. Her number is 0316 0000269."
+b-007,b,4,clinic_2,complete,Your daughter Zoya is 6 and has had a fever and cough since last night. You want to come tomorrow. It's her first visit.
+b-008,b,4,courier_1,complete,"Send three school bags from 66-C, Gulmohar Town to the school in Chaman Colony. The office number there is 0312 0000311. Two and a half kilos in total."
+b-009,b,4,clinic_1,complete,You need Dr Farzana for your mother tonight around 8. 0302 0000919.
+b-010,b,4,salon_2,complete,You want party makeup tonight. Say you're a woman. You want them to come to your house.
+b-011,b,4,clinic_2,complete,"Your wife Anum, 30, has a sore throat and a blocked nose."
+b-012,b,4,salon_2,complete,You want your nails done tomorrow. Say you're a woman. You'll come to the salon.
+b-013,b,4,clinic_2,complete,"You're Nimra, 27. You have a bad headache and feel dizzy. First visit."
+b-014,b,4,salon_1,complete,"You're Yasir. You want a haircut today as soon as they have space, around 7."
+b-015,b,4,clinic_1,unrelated,Thank the doctor because your father has recovered.
+b-016,b,4,courier_1,missing_details,"Send a parcel of clothes from House 190, Street 22, Mehran View to 134-D, Shaheen Park. You forget to give the receiver's number."
+c-001,c,4,tailoring_1,typos,You want a blue kurta stitched by Thursday. You're Ahmed. Type fast with one thumb and don't correct anything.
+b-017,b,4,clinic_2,missing_details,"You're Omar, 29. You want to be seen today and say you'll explain the problem when you arrive."
+c-002,c,4,clinic_2,missing_details,"You describe your child's cough and fever in detail and how worried you are. You give no name, no age and no day."
+c-003,c,4,tailoring_1,unrelated,Ask if they know a good fabric shop nearby.
+b-018,b,5,courier_1,complete,"Send a mobile phone from 112-B, Mehran View to the repair shop in Shaheen Park. The shop's number is 0321 0000956. Weight 500 grams."
+c-004,c,5,clinic_1,changed_mind,"You ask for Dr Kamal on Monday for your mother, then change it to Tuesday because she's travelling. 0308 0000613."
+b-019,b,5,salon_1,missing_details,You want a facial tomorrow at 5. You forget to give your name.
+c-005,c,5,tailoring_1,changed_mind,"You want a suit by Friday, then say Wednesday because the wedding has moved. You first ask for one suit, then two. You're Kinza."
+b-020,b,5,clinic_1,missing_details,"You ask for Dr Kamal and give your number, 0301 0000858. You don't say who the patient is or which day."
+b-021,b,5,salon_1,complete,You're Hira. You and your two sisters want party makeup on Saturday at 4.
+b-022,b,5,courier_2,complete,"You're Faiza. Send a box of mangoes to Abbottabad overnight, before they spoil."
+b-023,b,5,courier_2,complete,"You're Khadija. Send a parcel of baby clothes, seven pieces, to Mardan."
+b-024,b,5,clinic_1,complete,Your wife's follow-up with Dr Rabia is due on the 15th. Book it. 0314 0000717.
+b-025,b,5,clinic_2,complete,"You're Rubina, 45. Your sugar is high again, so you're coming back about it. Thursday suits you."
+b-026,b,5,clinic_2,missing_details,"Your aunt Khalida is around 50 to 55, you aren't sure. Her feet are swelling."
+c-006,c,5,ledger_1,unrelated,You type your own salary worries into the app by mistake. Mention 20 thousand rupees of rent.
+c-007,c,5,clothing_1,changed_mind,"You ask for a red shirt in medium, then change it to black in large. House 239, Street 10, Rehmat Nagar. 0308 0000192."
+c-008,c,5,clothing_1,typos,"Order two grey hoodies in medium to 136-A, Chaman Colony. 0324 0000477. Type fast with one thumb and don't correct anything."
+b-027,b,5,courier_2,missing_details,You want two perfumes sent and 2200 collected. You're Umer. You forget the city.
+c-009,c,5,food_order_1,unrelated,You talk about how much you enjoyed last week's biryani and pizza there. You aren't ordering now.
+c-010,c,5,courier_1,missing_details,"You say your parcel must reach your friend by tonight or you're in trouble. You give no addresses, contents or number."
+b-028,b,5,courier_1,complete,"You sell shoes. Two pairs must go from your shop in Naya Bazaar to Flat 7, Block A, Rehmat Nagar. The customer's number is 0340 0000690. About 2 kilos."
+b-029,b,5,salon_2,unrelated,Ask where exactly the salon is located.
+b-030,b,5,salon_1,missing_details,You're Saad. You want to come on Sunday at 8 in the evening. You don't say what for.
+c-011,c,6,tailoring_1,missing_details,You say the tailor already has your measurements and should make the same thing again. You don't name the garment or a day.
+c-012,c,6,ledger_1,changed_mind,"Record that Aslam took 1200 on credit. Then correct yourself: it was 1500, and it was Akram, not Aslam."
+c-013,c,6,grocery_1,missing_details,"You ask for vegetables for a dinner for eight people. You don't name any vegetables. Flat 32, Block D, Chaman Colony."
+b-031,b,6,courier_2,missing_details,You're Arslan. Send the same things as last week to the same city.
+b-032,b,6,salon_2,complete,You want bridal makeup on the 25th by Sana. Say you're a woman. Your budget is 30 thousand.
+b-033,b,6,salon_2,missing_details,"You want an appointment with Sana this week. You don't say what for, or who it's for."
+b-034,b,6,courier_2,unrelated,Ask if their office is open on public holidays.
+b-035,b,6,clinic_2,missing_details,You want to bring a 7-year-old with an earache tomorrow. You forget the child's name.
+b-036,b,6,clinic_1,complete,You want your father to see Dr Kamal on Monday morning. The contact number is 0329 0000989.
+b-037,b,6,courier_1,complete,"Move a table fan from Flat 27, Block D, Shaheen Park to 137-A, Chaman Colony. It's 6 kilos with the box. Receiver's number: 0315 0000380."
+b-038,b,6,salon_2,complete,You want a beard trim today with whoever is free. Say you're a man.
+b-039,b,6,courier_2,complete,You're Rizwan. Send a laptop to Lahore. It has to get there today.
+b-040,b,6,salon_1,complete,You're Aqsa. You want your hair straightened on Monday at 12.
+b-041,b,6,salon_1,complete,You're Sadia. You want a facial tomorrow at 11 in the morning.
+b-042,b,6,salon_1,complete,You're Nadia. You want your hair coloured on Tuesday at 2.
+b-043,b,6,clinic_2,complete,Your father Abdul Rehman is 62 and has knee pain. He has been before and is coming back for a check. Any day this week.
+b-044,b,6,salon_2,complete,You want threading and upper lip on Tuesday with Rabia. Say you're a woman.
+c-014,c,6,salon_1,unrelated,You lost an earring and think you dropped it at the salon yesterday. Ask if they found it.
+c-015,c,6,courier_2,unrelated,Tell them that you saw their van stuck in traffic in Lahore and it made you laugh.
+b-045,b,6,salon_2,unrelated,Ask if they offer beautician courses.
+b-046,b,7,clinic_2,complete,"You're Junaid, 41. You've had a toothache for three days. Tomorrow evening."
+b-047,b,7,clinic_1,missing_details,You want an appointment for your son on Friday. You give 0315 0000418 but don't say which doctor.
+b-048,b,7,salon_1,missing_details,You ask if they have space today for beard trimming. You say nothing else.
+c-016,c,7,clothing_1,unrelated,You received a parcel from another shop by mistake and ask if it's theirs.
+b-049,b,7,courier_2,missing_details,You're Shoes Hub. You have some orders for Karachi today. You don't say what or how many.
+b-050,b,7,courier_1,missing_details,You want your keys brought from home to your office. You give no addresses. The number is 0313 0000463.
+b-051,b,7,clinic_1,complete,You're Sobia and want to see Dr Rabia next Tuesday. 0333 0000425.
+b-052,b,7,clinic_1,complete,You want your two-year-old seen by Dr Naveed on Sunday if he sits on Sundays. 0319 0000441.
+b-053,b,7,salon_2,complete,Your mother wants mehndi for a wedding on Thursday. Someone must come home for it.
+b-054,b,7,courier_1,complete,"Send wedding cards from the printing press in Naya Bazaar to Flat 39, Block C, Gulmohar Town. 0349 0000592."
+b-055,b,7,courier_1,complete,"Send medicine from the Shifa pharmacy to your mother at House 66, Street 22, Noor Block. Her number is 0305 0000566."
+b-056,b,7,clinic_1,unrelated,You're selling medical equipment and want to send the clinic your price list.
+b-057,b,7,clinic_1,unrelated,Ask what the clinic's timings are during Ramadan.
+b-058,b,7,salon_1,unrelated,You're selling hair products and want a meeting with the owner.
+b-059,b,7,courier_1,unrelated,Ask how much they charge per kilometre in general. You have nothing to send yet.
+b-060,b,7,courier_1,complete,"A sack of rice, 10 kilos, must go from Flat 14, Block A, Gulmohar Town to Flat 21, Block D, Chaman Colony. 0321 0000431."
+c-017,c,7,repair_1,typos,Your HP laptop's keyboard doesn't work. You'll bring it to the shop. 0343 0000301. Type fast with one thumb and don't correct anything.
+c-018,c,7,salon_2,changed_mind,"You want a haircut for yourself, a man, on Sunday. Then you say it's for your son instead, who is a child, and Monday is better."
+b-061,b,7,salon_1,complete,You're Rida. It's your wedding. You want bridal makeup on the 12th at 1 in the afternoon.
+b-062,b,7,salon_1,complete,"You're Mrs Khan. Three of you want threading, and one also wants a haircut. Friday at 5."
+b-063,b,8,clinic_2,complete,Your son Rayyan is two and a half and has an upset stomach. You want to bring him today.
+b-064,b,8,courier_1,complete,"You left your laptop charger at your friend's place, House 90, Street 6, Sitara Town. Get it brought to you at House 152, Street 21, Gulmohar Town. Your own number is the receiver's: 0311 0000632."
+b-065,b,8,courier_2,unrelated,Send Eid wishes to the courier company.
+b-066,b,8,courier_2,complete,You're Danish. Send two pairs of shoes to Bahawalpur. Your customer will pay fifteen hundred when they arrive.
+b-067,b,8,clinic_2,unrelated,Ask whether the clinic has parking.
+b-068,b,8,clinic_1,complete,Book Dr Rabia for your wife on Thursday at 5. 0302 0000923.
+b-069,b,8,clinic_2,missing_details,You're Shazia and want to come on Wednesday. You don't say your age or what's wrong.
+b-070,b,8,clinic_1,complete,"You're Mehwish. You want to see Dr Asim on Saturday, after noon prayers. 0322 0000927."
+b-071,b,8,salon_1,complete,You're Bilal. You want a haircut and beard trim on Friday at 6 in the evening.
+b-072,b,8,clinic_2,complete,"You're Taimoor, 23, with an eye that is red and itchy. It's your first time there. Friday."
+b-073,b,8,clinic_2,complete,Your nephew Ibrahim is 9 and has a rash on his arms. You haven't been to this clinic before.
+b-074,b,8,salon_1,unrelated,Say that you loved your haircut and will tell your friends.
+b-075,b,8,clinic_2,complete,"Your brother Haris, 19, twisted his ankle playing cricket. Today, please."
+c-019,c,8,courier_1,typos,"Send a file of papers from Flat 9, Block B, Noor Block to 7-B, Anmol Gardens. 0312 0000577. Type fast with one thumb and don't correct anything."
+b-076,b,8,clinic_2,complete,Your daughter Hoorain is one and a half and hasn't been eating well. You came last month too.
+b-077,b,8,clinic_1,complete,Your brother Zain needs Dr Kamal on Wednesday at half past eleven. 0326 0000693.
+c-020,c,8,clinic_2,typos,"You're Farhan, 36, with a stomach ache for two days. You want to come today. Type fast with one thumb and don't correct anything."
+b-078,b,8,courier_2,complete,"You're Maryam. Send an envelope of documents to Islamabad. It's urgent, so the next morning is best."
+b-079,b,8,courier_1,complete,"Send a parcel of clothes from 65-A, Gulmohar Town to 7-A, Mehran View. It's one and a half kilos. Receiver: 0340 0000988."
+b-080,b,8,clinic_2,unrelated,Say salaam and ask if anyone is there. Nothing more.
+b-081,b,9,clinic_1,complete,You need an appointment for yourself with Dr Farzana tomorrow evening. Your name is Adnan. 0333 0000552.
+b-082,b,9,courier_2,unrelated,You want them to become a client of your packaging company.
+b-083,b,9,clinic_2,missing_details,Your son has a fever and is coughing a lot. You're worried and forget to give his name and age.
+b-084,b,9,salon_1,complete,You're Waleed. You want a shave tomorrow morning before 9.
+b-085,b,9,salon_2,complete,You want a facial at home on Sunday. Say you're a woman. You can spend 3 thousand.
+c-021,c,9,courier_1,unrelated,A parcel meant for your neighbour came to your house. Ask what they want done about it.
+c-022,c,9,grocery_1,unrelated,Complain that the prices of onions and tomatoes are too high these days. You don't want to buy anything.
+b-086,b,9,clinic_2,unrelated,You're forwarding a home remedy for coughs that you got in a family group.
+b-087,b,9,courier_1,unrelated,You're a rider looking for a job and ask how to join.
+c-023,c,9,courier_2,typos,You're Beenish. Send two suits to Peshawar and collect 5 thousand. Type fast with one thumb and don't correct anything.
+b-088,b,9,clinic_1,missing_details,You want Dr Asim for yourself this evening. You don't give your name. 0311 0000820.
+c-024,c,9,food_order_1,changed_mind,"You start to order two zinger burgers, then change it to three. You also remove the fries you asked for. 152-B, Bahar Colony. 0305 0000307."
+b-089,b,9,salon_2,complete,You want a haircut and shave tomorrow with Imran. Say you're a man.
+b-090,b,9,salon_1,complete,"You're Taha. A group of five friends want haircuts before Eid, on the last fast at 10 at night."
+b-091,b,9,clinic_1,complete,You're Fahad. You want the first slot with Dr Iqbal tomorrow morning. 0348 0000306.
+b-092,b,9,salon_2,missing_details,You want a haircut at home. Say you're a man. You forget to say which day.
+b-093,b,9,courier_2,complete,You're Glow Cosmetics. Send three face creams and two lipsticks to Peshawar. Collect two and a half thousand on delivery.
+b-094,b,9,courier_2,missing_details,Send three kurtas to Lahore overnight. You forget to give your name.
+c-025,c,9,salon_2,typos,You want your hair dyed tomorrow. Say you're a woman. Your budget is 6 thousand. Type fast with one thumb and don't correct anything.
+c-026,c,9,clinic_1,typos,You want Dr Tahir for your father on Thursday morning. 0322 0000130. Type fast with one thumb and don't correct anything.
+c-027,c,10,clothing_1,missing_details,"You ask if the suit from their latest post is still available and say to reserve it for you. You give no size, address or number."
+b-095,b,10,salon_2,complete,You want your husband's hair coloured on Saturday. Up to 2500.
+b-096,b,10,courier_2,complete,"You're Tech Point. Send three chargers, three cables and one power bank to Sukkur. Collect 4 thousand."
+b-097,b,10,courier_1,complete,"Send a small packet with a watch inside from 40-A, Bahar Colony to Flat 31, Block C, Shaheen Park. Half a kilo. 0314 0000465."
+b-098,b,10,courier_1,missing_details,"Send a gift from 29-A, Sitara Town to your friend. You give the friend's number, 0330 0000229, and say they can ask him for the address."
+c-028,c,10,salon_1,missing_details,"You say you need to look good for your brother's wedding and ask them to keep some time for you. You give no name, day or service."
+c-029,c,10,courier_1,changed_mind,"Send a box of crockery from 69-C, Chaman Colony to Flat 9, Block D, Sitara Town. Then you remember the receiver has moved and give a new address, 77-A, Noor Block. 0331 0000551."
+b-099,b,10,courier_1,complete,"You want a box of books taken from House 131, Street 9, Mehran View to Flat 31, Block D, Mehran View. It weighs 4 kilos. The receiver's number is 0334 0000536."
+b-100,b,10,salon_1,unrelated,Ask if the salon has a separate section for women.
+b-101,b,10,courier_1,complete,"Send a pot of cooked food from House 197, Street 24, Noor Block to your aunt at 157-C, Kashmir Mor. 0321 0000284 is her number."
+b-102,b,10,salon_1,missing_details,"You're Mina. You want what you had last time, tomorrow at 1."
+b-103,b,10,clinic_1,complete,"Your son Hashir needs to see Dr Naveed today, any time. 0332 0000734."
+c-030,c,10,salon_1,changed_mind,"You're Areeba. You book a facial for Friday at 3, then make it 5 o'clock and add a haircut."
+c-031,c,10,grocery_1,changed_mind,"You order three kilos of sugar and two of rice, then cancel the rice and make the sugar five kilos. Flat 19, Block E, Chaman Colony."
+b-104,b,10,courier_2,missing_details,Ask what it costs to send one bag to Quetta. You give no name.
+b-105,b,10,courier_2,complete,You're Kids Corner. Send four toy cars and one doll to Gujranwala. Cash to collect is 1850.
+c-032,c,10,repair_1,missing_details,You're annoyed. The phone they repaired last week has the same problem again. You don't name the phone or the problem. 0306 0000837.
+c-033,c,10,repair_1,changed_mind,"You say your phone's screen is broken, then realise it's only the glass protector and the real problem is the charging port. It's a Samsung. 0312 0000127."
+c-034,c,10,salon_2,unrelated,Ask if they'd put up a poster for your school's fair.
+b-106,b,10,courier_1,complete,"Send your brother's documents from your office at Flat 34, Block D, Chaman Colony to Flat 18, Block C, Sitara Town. His number is 0335 0000519."
+b-107,b,11,courier_2,complete,You're Noor Handicrafts. Send twelve clay cups to Hyderabad. Collect 3200.
+b-108,b,11,courier_1,complete,"A birthday cake must go from Sweet Corner bakery to 153-D, Bahar Colony. The receiver is on 0317 0000899."
+b-109,b,11,salon_1,complete,You're Shahzaib. You want a head massage tonight at 9.
+b-110,b,11,clinic_1,complete,You want Dr Lubna to see your baby daughter this evening. 0338 0000650.
+b-111,b,11,clinic_1,complete,Your friend Daniyal is new in the city. Book him with Dr Asim tomorrow. 0315 0000929.
+b-112,b,11,salon_1,complete,You're Mahnoor. Four people need mehndi on Thursday evening at 7.
+c-035,c,11,food_order_1,missing_details,"You order for a party: biryani, kebabs and drinks. You don't say how much of anything, and you say you'll send the address later. 0333 0000240."
+b-113,b,11,salon_2,complete,You want a hair patch fitted on the 10th. Say you're a man. You have twenty thousand.
+b-114,b,11,clinic_2,complete,"You're Kashif, 34. Your back has hurt for a week."
+b-115,b,11,courier_2,complete,You're Sana. Send two boxes of sweets to Lahore. They must arrive the same day.
+b-116,b,11,courier_1,missing_details,"Send documents to House 123, Street 4, Rehmat Nagar. The receiver's number is 0345 0000715. You forget to say where to pick them up."
+b-117,b,11,salon_2,unrelated,You sent the salon a message meant for your class group about tomorrow's test.
+b-118,b,11,salon_2,complete,Your baby needs his first haircut on Friday. Ask if they can do it at home.
+b-119,b,11,clinic_2,complete,Your mother Shamim is 58. Her blood pressure is high. You want Monday.
+c-036,c,11,ledger_1,typos,Farooq paid 3500 today. Type fast with one thumb and don't correct anything.
+b-120,b,11,salon_1,missing_details,"You ask for makeup for a family wedding, for several people. You're Uzma. You give no day or time."
+b-121,b,11,courier_1,missing_details,"You want something collected from Flat 12, Block E, Rehmat Nagar and taken to 103-C, Kashmir Mor. 0321 0000579. You don't say what it is."
+c-037,c,11,courier_2,changed_mind,"You're Hassan. You want four shirts sent to Lahore by the normal service, then make it six shirts and overnight."
+b-122,b,11,clinic_1,missing_details,You want your mother to see Dr Farzana tomorrow. You forget to give a number.
+b-123,b,11,salon_2,complete,You want a haircut for your little boy on Friday.
+c-038,c,12,clinic_2,changed_mind,"You say your son Ayaan is 8, then correct it to 9. He has a cough. You ask for Friday, then say Saturday is better."
+b-124,b,12,courier_2,missing_details,You're Lubna. You have a parcel for Multan. You don't say what's in it.
+c-039,c,12,clinic_1,unrelated,Your friend is a doctor looking for work. Ask if the clinic needs anyone.
+b-125,b,12,salon_2,missing_details,You ask what a keratin treatment costs. You say nothing about who or when.
+b-126,b,12,courier_2,complete,You're Hamid from Karachi. Send one mobile phone to Quetta by the normal service. It's already paid for.
+b-127,b,12,clinic_2,complete,Your grandmother Zubaida is 75 and has trouble sleeping. Saturday or Sunday.
+b-128,b,12,clinic_1,missing_details,"Your father is unwell and you want the same doctor as last time, tomorrow. 0321 0000850."
+b-129,b,12,clinic_2,missing_details,Your father Yousaf has chest congestion. You forget to say how old he is.
+c-040,c,12,ledger_1,missing_details,You say the old account is cleared now. You don't say whose account or how much.
+b-130,b,12,courier_1,unrelated,Complain that their rider was rude yesterday. You don't want to book anything.
+b-131,b,12,salon_2,complete,You want highlights on Saturday or Sunday with Mehak. Say you're a woman.
+b-132,b,12,salon_1,complete,You're Iqra. You want a manicure and a pedicure on Wednesday at half past three.
+c-041,c,12,salon_1,typos,You're Junaid. You want a haircut on Saturday at 8 in the evening. Type fast with one thumb and don't correct anything.
+b-133,b,12,salon_2,complete,"Your daughter, a child, needs her hair cut before school starts on Monday."
+c-042,c,12,courier_2,missing_details,"You're a shop owner. You want to send parcels every week and ask them to start tomorrow. You don't say what, how many, or where."
+c-043,c,12,grocery_1,typos,"Order two litres of milk, one bread and half a kilo of butter to Flat 12, Block E, Kashmir Mor. Type fast with one thumb and don't correct anything."
+c-044,c,12,clinic_2,unrelated,"Say that you had a fever last week but you're fine now, and wish the staff well."
+b-134,b,12,clinic_1,complete,Your sister wants Dr Lubna on Monday or Tuesday. 0311 0000517.
+b-135,b,12,courier_2,complete,You're Zeeshan. Send ten books and one school bag to Faisalabad.
+b-136,b,12,salon_1,complete,You're Omer. Book haircuts for you and your son on Sunday after noon prayers.
+b-137,b,13,salon_2,missing_details,You want makeup for your sister. Your budget is 5 thousand. You don't say when.
+b-138,b,13,salon_2,complete,"You're a groom and want a full package on the 18th. One and a half thousand is too little, so say 8 thousand."
+b-139,b,13,clinic_2,complete,"You're Saira, 38. Your shoulder still hurts after the last treatment, so you want to be seen again on Tuesday."
+b-140,b,13,courier_1,missing_details,"You have a heavy box, about 8 kilos, at 119-C, Chaman Colony. You ask if they can take it across the city. You give no other details."
+b-141,b,13,courier_2,complete,You're Irfan. Send a suit for your cousin's wedding to Rawalpindi overnight.
+c-045,c,13,food_order_1,typos,"Order two chicken karahis and ten rotis to 36-A, Chaman Colony. 0344 0000347. Type fast with one thumb and don't correct anything."
+c-046,c,13,clinic_1,missing_details,"You ask to move your appointment to another day. You don't say who you are, which doctor, or which day."
+b-142,b,13,courier_2,complete,You're Bilal Traders. Send five shirts to Multan by overnight. Collect 7500 from the customer.
+c-047,c,13,repair_1,unrelated,Your cousin wants to learn phone repair. Ask if the shop teaches people.
+b-143,b,13,courier_2,complete,You're Asad. Send one bat and six tennis balls to Sialkot. There's no hurry.
+b-144,b,13,salon_1,complete,You're Laiba. You want waxing the day after tomorrow at 4.
+b-145,b,13,clinic_2,complete,Your cousin Moiz is 16 and has had a stomach ache since he ate outside yesterday.
+b-146,b,13,courier_2,complete,You're Amna. Send two shawls to Skardu by the cheapest service.
+b-147,b,13,salon_1,complete,You're Komal. You want a hair treatment on Saturday or Sunday at 3.
+b-148,b,13,salon_2,missing_details,You want something done for a party on Friday. Say you're a woman. You don't say what.
+c-048,c,13,clinic_1,changed_mind,"You want an appointment with Dr Lubna for your son, then change your mind: it's for your daughter instead. Tomorrow at 6. 0338 0000492."
+b-149,b,13,clinic_1,complete,Your grandmother wants to see Dr Iqbal the day after tomorrow. 0341 0000846.
+b-150,b,13,salon_1,missing_details,You're Fiza. You want a haircut on Thursday. You forget to say what time.
+c-049,c,13,grocery_1,missing_details,"You want the same groceries as last month, plus one kilo of ghee. You give no address."
+c-050,c,13,salon_2,missing_details,"You ask for the discount package you saw on Facebook. You don't say what it includes, who it's for or when."
+a-001,a,14,tailoring_1,complete,You want a waistcoat made to match your kurta. You need it for Jumma. You're Usman.
+a-002,a,14,food_order_1,complete,"You want one chicken broast and three fries. House 35, Street 13, Sitara Town. 0322 0000727. Card machine, please."
+a-003,a,14,tailoring_1,missing_details,You want a suit stitched. You don't say by when. Your name is Farah.
+a-004,a,14,grocery_1,complete,"Order 250 grams of red chilli powder and 100 grams of cumin. House 183, Street 11, Gulmohar Town."
+a-005,a,14,clothing_1,complete,"You want three plain t-shirts, extra large, in grey. House 54, Street 20, Noor Block. 0331 0000894."
+a-006,a,14,tailoring_1,complete,You want a wedding sherwani made. You need it by the 20th. Your name is Bilal.
+a-007,a,14,repair_1,complete,The speaker on your iPhone 11 is very quiet during calls. 0311 0000400.
+a-008,a,14,tailoring_1,complete,Your trousers are too long. You want two pairs shortened by one inch by Friday.
+a-009,a,14,grocery_1,complete,"You want one and a half kilos of chicken and half a kilo of yoghurt. House 121, Street 17, Chaman Colony."
+a-010,a,14,ledger_1,complete,Imran gave you 10 thousand towards his account this morning.
+a-011,a,14,grocery_1,complete,"You want five litres of cooking oil and a kilo of ghee. House 109, Street 1, Shaheen Park."
+a-012,a,14,grocery_1,missing_details,You ask if fresh fish is available today and say you'd take two kilos. You give no address.
+a-013,a,14,clothing_1,complete,"You want two white cotton kurtas, medium. Flat 7, Block C, Sitara Town. 0305 0000888."
+a-014,a,14,tailoring_1,complete,You want three school uniforms stitched for your children by Monday. You're Ayesha.
+a-015,a,14,tailoring_1,missing_details,You ask what they charge for stitching a ladies' suit. You say nothing else.
+a-016,a,14,food_order_1,unrelated,Ask what time the restaurant closes on Fridays.
+a-017,a,14,repair_1,missing_details,"Something of yours has stopped working. You say it won't turn on and give your number, 0309 0000299. You forget to say what the thing is."
+a-018,a,14,tailoring_1,missing_details,You have a shirt that must be ready by Sunday. You forget to say what needs doing to it.
+a-019,a,14,clothing_1,complete,"Order a maroon shawl for your mother. House 50, Street 11, Shaheen Park. 0318 0000210."
+a-020,a,14,grocery_1,complete,"You need two and a half kilos of potatoes, one kilo of onions and 250 grams of ginger. House 90, Street 16, Shaheen Park."
+a-021,a,15,food_order_1,missing_details,"You want two shawarmas and a juice. You give your number, 0330 0000170, but forget your address."
+a-022,a,15,ledger_1,missing_details,"You just say Naveed, 600 rupees. You don't say if he paid it or took credit."
+a-023,a,15,clothing_1,complete,"You want two dupattas, one pink and one yellow. Flat 26, Block D, Shaheen Park. 0313 0000148."
+a-024,a,15,clothing_1,missing_details,You want the black abaya in medium. You give 0308 0000190 but forget your address.
+a-025,a,15,grocery_1,missing_details,"You ask them to send this month's groceries to 130-C, Shaheen Park. You don't list anything."
+a-026,a,15,food_order_1,complete,"Order one mutton karahi and four roghni naans. Flat 30, Block A, Sitara Town. Number 0343 0000745. You ask if you can pay online."
+a-027,a,15,repair_1,complete,The back camera of your Vivo is blurry. 0328 0000756. You'll come to the shop yourself.
+a-028,a,15,ledger_1,complete,Rashid paid back 2 thousand. Record it.
+a-029,a,15,ledger_1,complete,"Note 15 thousand on credit for Bismillah Hotel, taken last night."
+a-030,a,15,tailoring_1,unrelated,Tell the tailor your last suit came out beautifully and thank him.
+a-031,a,15,grocery_1,complete,"Order one kilo of lentils, half a kilo of chickpeas and a packet of salt. 17-A, Bahar Colony. Before noon."
+a-032,a,15,food_order_1,complete,"Order a zinger burger meal without ice in the drink. Flat 8, Block C, Kashmir Mor. 0329 0000758. Cash."
+a-033,a,15,ledger_1,missing_details,Waqas paid something like 2 or 3 thousand. You're not sure of the exact amount.
+a-034,a,15,food_order_1,complete,"Order five seekh kebab rolls for your office at House 48, Street 22, Gulmohar Town. Call 0336 0000971. You'll pay by card."
+a-035,a,15,grocery_1,missing_details,"You want milk and bread, with no amounts. You say to send it to the usual house."
+a-036,a,15,clothing_1,complete,"Order one navy blue blazer in medium. You saw it in their story. 58-D, Chaman Colony. 0341 0000873."
+a-037,a,15,food_order_1,complete,"You want one large fajita pizza and a one and a half litre cola. House 238, Street 18, Shaheen Park. 0326 0000339. You've already sent the money online."
+a-038,a,15,repair_1,missing_details,Your Oppo hangs all the time. Your budget is 3 thousand. You forget to give your number.
+a-039,a,15,clothing_1,complete,"Order the green embroidered frock from their page, small size. Flat 26, Block B, Sitara Town. 0336 0000692."
+a-040,a,15,grocery_1,complete,"You need two dozen bananas and a kilo of apples. Flat 9, Block A, Kashmir Mor. Within an hour if possible."
+a-041,a,16,food_order_1,complete,"Order four plates of haleem. Ask for extra lemon. 12-C, Mehran View. 0314 0000447."
+a-042,a,16,repair_1,complete,Your tablet's battery finishes in an hour. 0333 0000510.
+a-043,a,16,clothing_1,complete,"You want one pair of jeans in large and a brown belt. House 103, Street 9, Gulmohar Town. 0313 0000473."
+a-044,a,16,ledger_1,complete,Shahid returned one and a half thousand today out of his credit.
+a-045,a,16,ledger_1,missing_details,Asif took some goods on credit. You forget to say how much.
+a-046,a,16,grocery_1,complete,"Order five kilos of flour, two litres of milk and a dozen eggs for Flat 34, Block E, Mehran View. You'd like them by evening."
+a-047,a,16,repair_1,missing_details,Your phone's screen has gone completely black. You ask how much it will cost. You give no number and don't name the model.
+a-048,a,16,repair_1,complete,The screen of your Redmi phone is cracked but touch still works. You can spend 7 thousand. 0306 0000857.
+a-049,a,16,clothing_1,missing_details,You ask the price of the blue suit in large. You give no address or number.
+a-050,a,16,ledger_1,complete,Note that Kamran cleared 1500 of what he owed yesterday.
+a-051,a,16,clothing_1,complete,"You want four school shirts for your son, small, white. Flat 8, Block D, Shaheen Park. 0345 0000964."
+a-052,a,16,ledger_1,unrelated,"You type a message to a supplier asking when he'll visit, but send it to your ledger app."
+a-053,a,16,food_order_1,missing_details,"You give your address, House 56, Street 9, Gulmohar Town, and number, 0303 0000689, and say you're hungry and want the usual. You don't name any food."
+a-054,a,16,repair_1,complete,Your Samsung A14 stopped charging last night. You want it picked up from home. Your number is 0301 0000809.
+a-055,a,16,tailoring_1,complete,You want the buttons on a coat replaced by the day after tomorrow.
+a-056,a,16,ledger_1,complete,"Aunty Nasreen took sugar and tea on credit, 750 rupees in total."
+a-057,a,16,repair_1,complete,"Your fridge isn't cooling, though the light works. 0316 0000588. You don't want to spend more than 10 thousand."
+a-058,a,16,grocery_1,unrelated,Ask if the shop takes payment through a mobile wallet.
+a-059,a,16,grocery_1,complete,"Order three packets of tea, two kilos of sugar and one bottle of cooking oil. Flat 22, Block A, Kashmir Mor. Tomorrow morning."
+a-060,a,16,repair_1,missing_details,"You want your juicer repaired. You give your number, 0304 0000814, but don't say what's wrong with it."
+a-061,a,17,tailoring_1,complete,You have fabric for four suits and want them all stitched by the end of the month.
+a-062,a,17,repair_1,complete,Your laptop gets very hot and switches off. You'll bring it to the shop. 0330 0000625.
+a-063,a,17,clothing_1,unrelated,Ask how long they take to refund money after a return.
+a-064,a,17,ledger_1,missing_details,Someone paid you 900 rupees today. You forget to say who.
+a-065,a,17,clothing_1,missing_details,"You want a white shirt but don't mention size or how many. Address House 239, Street 6, Bahar Colony. You forget your number."
+a-066,a,17,food_order_1,complete,"You want three plates of nihari and eight naans. House 218, Street 8, Bahar Colony. 0337 0000389."
+a-067,a,17,tailoring_1,complete,Your lehenga is loose at the waist. You want it taken in by Saturday. Your name is Hina.
+a-068,a,17,food_order_1,complete,"You want two club sandwiches and two coffees sent to Flat 34, Block D, Shaheen Park. 0324 0000760. Cash on delivery."
+a-069,a,17,ledger_1,complete,You run a shop. Note that Ali took goods worth 500 rupees on credit today.
+a-070,a,17,repair_1,unrelated,Ask if the shop also sells phone covers.
+a-071,a,17,tailoring_1,unrelated,Ask if the shop is open on Sunday.
+a-072,a,17,clothing_1,complete,"Order one black hoodie in large for House 86, Street 17, Kashmir Mor. Your number is 0306 0000151."
+a-073,a,17,repair_1,complete,Your Infinix fell in water and won't turn on. You'll drop it off this evening. 0312 0000654.
+a-074,a,17,grocery_1,complete,"Order four packets of noodles, six eggs and one bread. Flat 11, Block E, Mehran View. Quickly, the kids are hungry."
+a-075,a,17,tailoring_1,complete,The sleeves of your kurta are tight. You want them loosened by tomorrow evening.
+a-076,a,17,repair_1,complete,The microwave runs but doesn't heat food. 0302 0000743. You can spend two and a half thousand.
+a-077,a,17,repair_1,complete,Your LED TV has sound but no picture. Ask them to pick it up. 0315 0000611. Budget 8 or 9 thousand.
+a-078,a,17,grocery_1,unrelated,"You meant to send your sister a shopping reminder about her medicine, but sent it to the shop."
+a-079,a,17,repair_1,unrelated,You're forwarding a prize message that says the reader has won a car and must click a link.
+a-080,a,17,tailoring_1,complete,The zip on your jacket is broken and needs changing. You need it in two days.
+a-081,a,18,ledger_1,complete,"The tea stall owner, Javed, took goods for two hundred and fifty rupees on credit."
+a-082,a,18,grocery_1,missing_details,You want two kilos of tomatoes and some coriander. You forget to give an address.
+a-083,a,18,food_order_1,complete,"Order two chicken biryanis and a raita for 62-A, Shaheen Park. Your number is 0316 0000913. You'll pay cash."
+a-084,a,18,tailoring_1,complete,You want lace added to a dupatta before Thursday's event. Your name is Maria.
+a-085,a,18,clothing_1,missing_details,"You send your address, House 67, Street 10, Bahar Colony, and number, 0341 0000902, and say you want the one in the picture. You don't describe it."
+a-086,a,18,clothing_1,complete,"Order a denim jacket in extra large. You don't mind which colour. 101-A, Shaheen Park. 0349 0000735."
+a-087,a,18,food_order_1,missing_details,"Order one chicken pizza for 78-B, Gulmohar Town. You forget to give a phone number and don't say the size."
+a-088,a,18,grocery_1,complete,"You want ten kilos of basmati rice delivered to 185-A, Kashmir Mor on Saturday."
+a-089,a,18,tailoring_1,complete,You want one shalwar kameez stitched before Eid. Your name is Hamza.
+a-090,a,18,grocery_1,complete,"Order three soaps, one shampoo and two packets of washing powder. Flat 7, Block D, Sitara Town. After 6 in the evening."
+a-091,a,18,repair_1,complete,"Your washing machine doesn't spin. It's too heavy to bring, so they must collect it. 0326 0000813. Your budget is 4 thousand."
+a-092,a,18,ledger_1,complete,Your neighbour Saleem bought one thousand two hundred rupees of goods on credit on Friday.
+a-093,a,18,clothing_1,complete,"Order a red lawn suit in small and a blue one in medium. 132-C, Sitara Town. 0323 0000297."
+a-094,a,18,food_order_1,unrelated,Send a Ramadan greeting to the restaurant. You don't order anything.
+a-095,a,18,food_order_1,missing_details,"You want some biryani, but you don't say how much. You say to send it home. No address or number."
+a-096,a,18,food_order_1,complete,"You're feeding guests. Order a dozen samosas, half a dozen kachoris and two bottles of water. 33-D, Sitara Town. 0344 0000921."
+a-097,a,18,ledger_1,complete,Record that Hajra paid 350 rupees.
+a-098,a,18,tailoring_1,missing_details,You want something altered quickly because it's too tight. You don't say what the garment is or give a day.
+a-099,a,18,food_order_1,complete,"Order six gulab jamuns and one kheer for after dinner. 132-C, Noor Block. 0316 0000754."
+a-100,a,18,ledger_1,complete,Master Tariq took a bag of flour on credit for 2800.

@@ -224,6 +224,24 @@ def test_command_prints_and_saves_the_report(tmp_path, capsys):
     assert "difference" not in report
 
 
+def test_two_field_lists_for_one_business_are_reported_together(tmp_path):
+    schemas = tmp_path / "schemas"
+    (schemas / "a").mkdir(parents=True)
+    (schemas / "b").mkdir()
+    (schemas / "a" / "repair_1.json").write_text(json.dumps(REPAIR))
+    (schemas / "b" / "repair_2.json").write_text(json.dumps(REPAIR))
+    gold = [{**GOLD[1], "schema": "repair_1"}, {**GOLD[2], "schema": "repair_2"}]
+    saved = tmp_path / "report.json"
+    score.main([
+        "--gold", str(write_rows(tmp_path / "gold.jsonl", gold)),
+        "--outputs", str(write_rows(tmp_path / "outputs.jsonl", MIXED[1:3])),
+        "--schemas", str(schemas), "--save", str(saved),
+    ])
+    by_business = json.loads(saved.read_text())["by_business"]
+    assert list(by_business) == ["repair"]
+    assert by_business["repair"]["exact_match"]["total"] == 2
+
+
 def test_command_shows_na_when_there_is_nothing_to_count(tmp_path, capsys):
     gold = write_rows(tmp_path / "gold.jsonl", GOLD[:1])
     outputs = write_rows(tmp_path / "outputs.jsonl", MIXED[:1])

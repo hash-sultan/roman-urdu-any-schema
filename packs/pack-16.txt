@@ -1,0 +1,43 @@
+Pack 16
+
+Write the message you'd send for each one, in your normal Roman Urdu. Start each message with its number and a full stop, like this: 1. your message
+
+1. To a restaurant: Order four plates of haleem. Ask for extra lemon. 12-C, Mehran View. 0314 0000447.
+
+2. To a phone and appliance repair shop: Your tablet's battery finishes in an hour. 0333 0000510.
+
+3. To an online clothing shop: You want one pair of jeans in large and a brown belt. House 103, Street 9, Gulmohar Town. 0313 0000473.
+
+4. To the app where you keep your shop's accounts: Shahid returned one and a half thousand today out of his credit.
+
+5. To the app where you keep your shop's accounts: Asif took some goods on credit. You forget to say how much.
+
+6. To a grocery shop: Order five kilos of flour, two litres of milk and a dozen eggs for Flat 34, Block E, Mehran View. You'd like them by evening.
+
+7. To a phone and appliance repair shop: Your phone's screen has gone completely black. You ask how much it will cost. You give no number and don't name the model.
+
+8. To a phone and appliance repair shop: The screen of your Redmi phone is cracked but touch still works. You can spend 7 thousand. 0306 0000857.
+
+9. To an online clothing shop: You ask the price of the blue suit in large. You give no address or number.
+
+10. To the app where you keep your shop's accounts: Note that Kamran cleared 1500 of what he owed yesterday.
+
+11. To an online clothing shop: You want four school shirts for your son, small, white. Flat 8, Block D, Shaheen Park. 0345 0000964.
+
+12. To the app where you keep your shop's accounts: You type a message to a supplier asking when he'll visit, but send it to your ledger app.
+
+13. To a restaurant: You give your address, House 56, Street 9, Gulmohar Town, and number, 0303 0000689, and say you're hungry and want the usual. You don't name any food.
+
+14. To a phone and appliance repair shop: Your Samsung A14 stopped charging last night. You want it picked up from home. Your number is 0301 0000809.
+
+15. To a tailor: You want the buttons on a coat replaced by the day after tomorrow.
+
+16. To the app where you keep your shop's accounts: Aunty Nasreen took sugar and tea on credit, 750 rupees in total.
+
+17. To a phone and appliance repair shop: Your fridge isn't cooling, though the light works. 0316 0000588. You don't want to spend more than 10 thousand.
+
+18. To a grocery shop: Ask if the shop takes payment through a mobile wallet.
+
+19. To a grocery shop: Order three packets of tea, two kilos of sugar and one bottle of cooking oil. Flat 22, Block A, Kashmir Mor. Tomorrow morning.
+
+20. To a phone and appliance repair shop: You want your juicer repaired. You give your number, 0304 0000814, but don't say what's wrong with it.

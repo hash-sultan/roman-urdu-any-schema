@@ -15,7 +15,7 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
-from schema import clean_text, label_problems, load_schema, shape_problems
+from schema import business_of, clean_text, find_schema, label_problems, shape_problems
 
 
 @dataclass
@@ -235,7 +235,7 @@ def score_files(gold: Path, outputs: Path, schemas: Path) -> dict[str, MessageSc
         raise ValueError(f"{outputs}: not in the test set: {', '.join(unknown)}")
 
     field_lists = {
-        name: load_schema(Path(schemas) / f"{name}.json")
+        name: find_schema(schemas, name)
         for name in {row["schema"] for row in gold_rows.values()}
     }
     scores = {}
@@ -279,7 +279,7 @@ def build_report(gold: Path, outputs: Path, schemas: Path, compare_to: Path | No
 
     by_business: dict[str, list[MessageScore]] = {}
     for id, row in _read_rows(gold, needs={"schema": str}).items():
-        by_business.setdefault(row["schema"], []).append(scores[id])
+        by_business.setdefault(business_of(row["schema"]), []).append(scores[id])
 
     report = {
         "overall": _summary_with_margin(list(scores.values())),

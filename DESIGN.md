@@ -112,6 +112,8 @@ This split is the heart of the experiment.
 
 The development type is for making choices while building. **The three final test types stay untouched until the end.** Tuning against them would undo the main claim.
 
+Each unseen type has two field lists with different names and different required fields. The final test therefore covers six field lists the model has never seen, not three.
+
 ## 7. Data
 
 ### Test data: written by people, before any training
@@ -121,13 +123,19 @@ The development type is for making choices while building. **The three final tes
 | Development, unseen type | 60 | Everyday decisions |
 | Test A: familiar types | 100 | Does it work at all? |
 | **Test B: unseen types** | **150 (50 each)** | **Main result** |
-| Test C: hard cases | 50 | Changed minds, missing details, heavy typos, unrelated messages |
+| Test C: hard cases | 50 | Changed minds, missing details, heavy typos, unrelated messages. Half familiar types, half unseen |
+
+In the other three sets, about 25% of messages miss a required detail and 10% aren't requests.
 
 - Ask at least five people to write messages, so the test isn't only your own style.
 - Give writers a situation, not a sample message, so they don't copy its wording.
 - Ask a second person to label 50 of them separately. Report how often you agree.
 - Where two answers are both fair, record both as accepted.
 - Save a fingerprint (hash) of the test files in Git before training starts.
+- Keep Tests A, B and C off GitHub until they are locked, because the repository is public.
+- Nobody writes more than 60 messages. The project owner writes development messages only.
+- If a label turns out to be wrong after locking, fix it, log it in `data/CHANGES.md`, and re-score every system.
+- The labelling rules are in `data/LABELLING.md`.
 
 ### Training data: about 6,000 generated messages
 
@@ -141,7 +149,8 @@ The development type is for making choices while building. **The three final tes
 Include about 25% with missing details and 10% unrelated messages.
 
 ### Privacy
-- Get clear permission from everyone who contributes, including permission to publish.
+- Get clear permission from everyone who contributes, including permission to publish under CC BY 4.0. Adults only.
+- Never publish a contributor's name. Messages are marked with a code, such as `w3`.
 - Use invented names, numbers and addresses.
 - For the clinic, use invented situations only. Never collect real patient messages.
 - Don't send contributed messages to free AI services that may use them for training.
@@ -259,9 +268,11 @@ roman-urdu-extractor/
 | [Munshi](https://huggingface.co/wadeedkhan1/munshi-qwen3-1.7b-gguf) | Shop ledger entries. 68% on 50 real messages | Ledger entries only |
 | [Tailor work orders](https://github.com/junaiddshaukat/finetune-anywhere/pull/4) | 29/30 on familiar messages, 18/30 on unfamiliar ones | Tailoring only. Shows the gap we target |
 | [GenSIE 2026 paper](https://ceur-ws.org/Vol-4273/GenSIE2026_paper5.pdf) | Unseen field lists with small models | Spanish. A useful source of methods |
-| [RUTool](https://github.com/amarabdulrehman/Roman-Urdu-Benchmark) | Tests AI actions on Roman Urdu requests | A benchmark, had no results when checked. Closest to watch |
+| [RUTool](https://github.com/amarabdulrehman/Roman-Urdu-Benchmark) | Tests AI actions on Roman Urdu requests | A benchmark, had no results when checked. The link gave "not found" on 30 December 2026 |
+| [Daakiya](https://github.com/mufeezhanif/daakiya) | Courier bookings. 71.4% on 28 human-written messages | Courier orders only. We can compare on courier |
+| [Roman Urdu tool caller](https://huggingface.co/bilalnadeem614/roman-urdu-tool-caller-gguf) | Commands to six fixed tools. 21 to 27 out of 40 across three training runs | None of its tools were held back as unseen |
 
-No Roman Urdu project handling unseen field lists was found, but the search wasn't exhaustive. **Search again before stage 2 and before release.**
+No Roman Urdu project handling unseen field lists was found, but the search wasn't exhaustive. Searched again on 30 December 2026, before stage 2, with the same result. **Search once more before release.**
 
 ## 14. Main risks
 
@@ -271,6 +282,7 @@ No Roman Urdu project handling unseen field lists was found, but the search wasn
 | Generated messages sound unnatural | Compare them with the development messages and fix the prompt |
 | Model learns business types, not field lists | Use varied lists, and measure it with the one-list version |
 | Someone publishes this first | Release the test set early, once it's locked |
+| One training run is lucky | Train the main model three times if GPU time allows, and report the spread |
 | Kaggle limits change | Save progress often and keep the training script independent of Kaggle |
 
 ## 15. CV line

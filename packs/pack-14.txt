@@ -1,0 +1,43 @@
+Pack 14
+
+Write the message you'd send for each one, in your normal Roman Urdu. Start each message with its number and a full stop, like this: 1. your message
+
+1. To a tailor: You want a waistcoat made to match your kurta. You need it for Jumma. You're Usman.
+
+2. To a restaurant: You want one chicken broast and three fries. House 35, Street 13, Sitara Town. 0322 0000727. Card machine, please.
+
+3. To a tailor: You want a suit stitched. You don't say by when. Your name is Farah.
+
+4. To a grocery shop: Order 250 grams of red chilli powder and 100 grams of cumin. House 183, Street 11, Gulmohar Town.
+
+5. To an online clothing shop: You want three plain t-shirts, extra large, in grey. House 54, Street 20, Noor Block. 0331 0000894.
+
+6. To a tailor: You want a wedding sherwani made. You need it by the 20th. Your name is Bilal.
+
+7. To a phone and appliance repair shop: The speaker on your iPhone 11 is very quiet during calls. 0311 0000400.
+
+8. To a tailor: Your trousers are too long. You want two pairs shortened by one inch by Friday.
+
+9. To a grocery shop: You want one and a half kilos of chicken and half a kilo of yoghurt. House 121, Street 17, Chaman Colony.
+
+10. To the app where you keep your shop's accounts: Imran gave you 10 thousand towards his account this morning.
+
+11. To a grocery shop: You want five litres of cooking oil and a kilo of ghee. House 109, Street 1, Shaheen Park.
+
+12. To a grocery shop: You ask if fresh fish is available today and say you'd take two kilos. You give no address.
+
+13. To an online clothing shop: You want two white cotton kurtas, medium. Flat 7, Block C, Sitara Town. 0305 0000888.
+
+14. To a tailor: You want three school uniforms stitched for your children by Monday. You're Ayesha.
+
+15. To a tailor: You ask what they charge for stitching a ladies' suit. You say nothing else.
+
+16. To a restaurant: Ask what time the restaurant closes on Fridays.
+
+17. To a phone and appliance repair shop: Something of yours has stopped working. You say it won't turn on and give your number, 0309 0000299. You forget to say what the thing is.
+
+18. To a tailor: You have a shirt that must be ready by Sunday. You forget to say what needs doing to it.
+
+19. To an online clothing shop: Order a maroon shawl for your mother. House 50, Street 11, Shaheen Park. 0318 0000210.
+
+20. To a grocery shop: You need two and a half kilos of potatoes, one kilo of onions and 250 grams of ginger. House 90, Street 16, Shaheen Park.

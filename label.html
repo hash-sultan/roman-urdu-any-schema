@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label messages</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --page: light-dark(#f6f7f5, #161917);
+    --card: light-dark(#ffffff, #1f2421);
+    --text: light-dark(#1c211e, #e8ece9);
+    --quiet: light-dark(#5a645e, #a3aea7);
+    --line: light-dark(#d5dbd7, #3a433d);
+    --main: light-dark(#14633f, #7fd1a5);
+    --on-main: light-dark(#ffffff, #10261b);
+    --tint: light-dark(#e4f1ea, #213a2d);
+    --warn: light-dark(#a3310f, #ffab8f);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 60rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+  h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+  h2 { font-size: 1.1rem; margin: 0; }
+  p { margin: 0; }
+  [hidden] { display: none !important; }
+  .stack { display: grid; gap: 1rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+  .quiet { color: var(--quiet); }
+  .warning { color: var(--warn); font-size: .9rem; }
+  .fields .warning { margin-top: .4rem; }
+  .warning:empty { display: none; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: .5rem; padding: 1.25rem; }
+  label, legend { font-weight: 600; }
+  legend { padding: 0; }
+  label.choice { font-weight: 400; display: inline-flex; gap: .4rem; align-items: center; min-height: 2.5rem; }
+  fieldset { border: 0; margin: 0; padding: 0; }
+  input[type=text], select, textarea {
+    display: block; width: 100%; margin-top: .25rem; padding: .55rem .65rem; font: inherit;
+    color: inherit; background: var(--page); border: 1px solid var(--line); border-radius: .35rem;
+  }
+  textarea { min-height: 14rem; }
+  button { font: inherit; padding: .55rem .9rem; border-radius: .35rem; border: 1px solid var(--line); background: var(--card); color: inherit; cursor: pointer; }
+  button.main { background: var(--main); border-color: var(--main); color: var(--on-main); font-weight: 600; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--main); outline-offset: 2px; }
+  #messages { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr)); gap: .4rem; }
+  #messages button { padding: .4rem 0; }
+  #messages .done { background: var(--tint); color: var(--main); font-weight: 600; }
+  #messages [aria-current=true] { border-color: var(--main); box-shadow: inset 0 0 0 1px var(--main); }
+  #message { font-size: 1.25rem; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--tint); border-radius: .5rem; padding: 1rem 1.25rem; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: 1rem; align-items: start; }
+  .fields > .list { grid-column: 1 / -1; }
+  .item { border-top: 1px solid var(--line); padding: .75rem 0; }
+  .hint { font-weight: 400; color: var(--quiet); font-size: .9rem; }
+  #preview li { white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: .5rem; }
+  #preview ol { padding-left: 2rem; }
+</style>
+</head>
+<body>
+<main>
+
+<section id="start" class="stack">
+  <h1>Label messages</h1>
+  <p class="quiet">Everything stays on this computer. Keep the labelling guide open beside this page.</p>
+  <div id="setup" class="panel stack">
+    <div class="fields">
+      <div><label for="pack">Pack</label><select id="pack"></select></div>
+      <div><label for="writer">Writer's code <span class="hint">such as w3, never a name</span></label><input type="text" id="writer" autocomplete="off"></div>
+    </div>
+    <fieldset class="row"><legend>Who is labelling?</legend>
+      <label class="choice"><input type="radio" name="labeller" value="first" checked> First labeller</label>
+      <label class="choice"><input type="radio" name="labeller" value="second"> Second labeller</label>
+    </fieldset>
+    <div>
+      <label for="reply">The writer's reply <span class="hint">paste all 20 messages, each starting with its number and a full stop</span></label>
+      <textarea id="reply"></textarea>
+    </div>
+    <p id="start-error" class="warning" role="alert"></p>
+    <div class="row">
+      <button id="split" class="main">Split into messages</button>
+      <button id="resume" hidden>Continue saved work on this pack</button>
+    </div>
+    <div><label for="open">Or open a file you downloaded earlier</label><br><input type="file" id="open" accept=".json"></div>
+  </div>
+  <div id="preview" class="panel stack" hidden>
+    <h2></h2>
+    <p class="quiet">Each message should make sense for the business above it. If anything extra got in, such as "done" or a real name, go back and delete it.</p>
+    <ol></ol>
+    <div class="row"><button id="confirm" class="main">Start labelling</button><button id="back-to-edit">Go back and edit</button></div>
+  </div>
+</section>
+
+<section id="work" class="stack" hidden>
+  <div class="row" style="justify-content: space-between">
+    <h1 id="title" style="margin: 0"></h1>
+    <div class="row">
+      <button id="to-start">Change pack</button>
+      <button id="backup">Save a backup</button>
+      <button id="download" class="main">Download finished pack</button>
+    </div>
+  </div>
+  <p class="quiet"><span id="progress" role="status"></span> <span id="saved"></span></p>
+  <nav id="messages" aria-label="Messages"></nav>
+  <div class="panel stack">
+    <h2 id="business"></h2>
+    <p id="message" lang="ur-Latn"></p>
+    <div id="answers" class="stack"></div>
+    <p id="done-error" class="warning" role="alert"></p>
+    <div class="row">
+      <button id="done" class="main">Mark as done and go on</button>
+      <button id="add-answer">Add another fair answer</button>
+    </div>
+  </div>
+</section>
+
+</main>
+<script id="data" type="application/json">{"packs": {"1": [{"id": "dev-001", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-002", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-003", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-004", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-005", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-006", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-007", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-008", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-009", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-010", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-011", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-012", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-013", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-014", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-015", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-016", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-017", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-018", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-019", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-020", "schema": "home_services_1", "business": "a home repair service"}], "2": [{"id": "dev-021", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-022", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-023", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-024", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-025", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-026", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-027", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-028", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-029", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-030", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-031", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-032", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-033", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-034", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-035", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-036", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-037", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-038", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-039", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-040", "schema": "home_services_1", "business": "a home repair service"}], "3": [{"id": "dev-041", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-042", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-043", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-044", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-045", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-046", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-047", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-048", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-049", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-050", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-051", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-052", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-053", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-054", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-055", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-056", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-057", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-058", "schema": "home_services_1", "business": "a home repair service"}, {"id": "dev-059", "schema": "home_services_2", "business": "a home repair service"}, {"id": "dev-060", "schema": "home_services_2", "business": "a home repair service"}], "4": [{"id": "b-001", "schema": "courier_1", "business": "a courier service"}, {"id": "b-002", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-003", "schema": "salon_2", "business": "a salon"}, {"id": "b-004", "schema": "salon_2", "business": "a salon"}, {"id": "b-005", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-006", "schema": "courier_1", "business": "a courier service"}, {"id": "b-007", "schema": "clinic_2", "business": "a clinic"}, {"id": "b-008", "schema": "courier_1", "business": "a courier service"}, {"id": "b-009", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-010", "schema": "salon_2", "business": "a salon"}, {"id": "b-011", "schema": "clinic_2", "business": "a clinic"}, {"id": "b-012", "schema": "salon_2", "business": "a salon"}, {"id": "b-013", "schema": "clinic_2", "business": "a clinic"}, {"id": "b-014", "schema": "salon_1", "business": "a salon"}, {"id": "b-015", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-016", "schema": "courier_1", "business": "a courier service"}, {"id": "c-001", "schema": "tailoring_1", "business": "a tailor"}, {"id": "b-017", "schema": "clinic_2", "business": "a clinic"}, {"id": "c-002", "schema": "clinic_2", "business": "a clinic"}, {"id": "c-003", "schema": "tailoring_1", "business": "a tailor"}], "5": [{"id": "b-018", "schema": "courier_1", "business": "a courier service"}, {"id": "c-004", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-019", "schema": "salon_1", "business": "a salon"}, {"id": "c-005", "schema": "tailoring_1", "business": "a tailor"}, {"id": "b-020", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-021", "schema": "salon_1", "business": "a salon"}, {"id": "b-022", "schema": "courier_2", "business": "a courier service"}, {"id": "b-023", "schema": "courier_2", "business": "a courier service"}, {"id": "b-024", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-025", "schema": "clinic_2", "business": "a clinic"}, {"id": "b-026", "schema": "clinic_2", "business": "a clinic"}, {"id": "c-006", "schema": "ledger_1", "business": "the app where you keep your shop's accounts"}, {"id": "c-007", "schema": "clothing_1", "business": "an online clothing shop"}, {"id": "c-008", "schema": "clothing_1", "business": "an online clothing shop"}, {"id": "b-027", "schema": "courier_2", "business": "a courier service"}, {"id": "c-009", "schema": "food_order_1", "business": "a restaurant"}, {"id": "c-010", "schema": "courier_1", "business": "a courier service"}, {"id": "b-028", "schema": "courier_1", "business": "a courier service"}, {"id": "b-029", "schema": "salon_2", "business": "a salon"}, {"id": "b-030", "schema": "salon_1", "business": "a salon"}], "6": [{"id": "c-011", "schema": "tailoring_1", "business": "a tailor"}, {"id": "c-012", "schema": "ledger_1", "business": "the app where you keep your shop's accounts"}, {"id": "c-013", "schema": "grocery_1", "business": "a grocery shop"}, {"id": "b-031", "schema": "courier_2", "business": "a courier service"}, {"id": "b-032", "schema": "salon_2", "business": "a salon"}, {"id": "b-033", "schema": "salon_2", "business": "a salon"}, {"id": "b-034", "schema": "courier_2", "business": "a courier service"}, {"id": "b-035", "schema": "clinic_2", "business": "a clinic"}, {"id": "b-036", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-037", "schema": "courier_1", "business": "a courier service"}, {"id": "b-038", "schema": "salon_2", "business": "a salon"}, {"id": "b-039", "schema": "courier_2", "business": "a courier service"}, {"id": "b-040", "schema": "salon_1", "business": "a salon"}, {"id": "b-041", "schema": "salon_1", "business": "a salon"}, {"id": "b-042", "schema": "salon_1", "business": "a salon"}, {"id": "b-043", "schema": "clinic_2", "business": "a clinic"}, {"id": "b-044", "schema": "salon_2", "business": "a salon"}, {"id": "c-014", "schema": "salon_1", "business": "a salon"}, {"id": "c-015", "schema": "courier_2", "business": "a courier service"}, {"id": "b-045", "schema": "salon_2", "business": "a salon"}], "7": [{"id": "b-046", "schema": "clinic_2", "business": "a clinic"}, {"id": "b-047", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-048", "schema": "salon_1", "business": "a salon"}, {"id": "c-016", "schema": "clothing_1", "business": "an online clothing shop"}, {"id": "b-049", "schema": "courier_2", "business": "a courier service"}, {"id": "b-050", "schema": "courier_1", "business": "a courier service"}, {"id": "b-051", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-052", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-053", "schema": "salon_2", "business": "a salon"}, {"id": "b-054", "schema": "courier_1", "business": "a courier service"}, {"id": "b-055", "schema": "courier_1", "business": "a courier service"}, {"id": "b-056", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-057", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-058", "schema": "salon_1", "business": "a salon"}, {"id": "b-059", "schema": "courier_1", "business": "a courier service"}, {"id": "b-060", "schema": "courier_1", "business": "a courier service"}, {"id": "c-017", "schema": "repair_1", "business": "a phone and appliance repair shop"}, {"id": "c-018", "schema": "salon_2", "business": "a salon"}, {"id": "b-061", "schema": "salon_1", "business": "a salon"}, {"id": "b-062", "schema": "salon_1", "business": "a salon"}], "8": [{"id": "b-063", "schema": "clinic_2", "business": "a clinic"}, {"id": "b-064", "schema": "courier_1", "business": "a courier service"}, {"id": "b-065", "schema": "courier_2", "business": "a courier service"}, {"id": "b-066", "schema": "courier_2", "business": "a courier service"}, {"id": "b-067", "schema": "clinic_2", "business": "a clinic"}, {"id": "b-068", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-069", "schema": "clinic_2", "business": "a clinic"}, {"id": "b-070", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-071", "schema": "salon_1", "business": "a salon"}, {"id": "b-072", "schema": "clinic_2", "business": "a clinic"}, {"id": "b-073", "schema": "clinic_2", "business": "a clinic"}, {"id": "b-074", "schema": "salon_1", "business": "a salon"}, {"id": "b-075", "schema": "clinic_2", "business": "a clinic"}, {"id": "c-019", "schema": "courier_1", "business": "a courier service"}, {"id": "b-076", "schema": "clinic_2", "business": "a clinic"}, {"id": "b-077", "schema": "clinic_1", "business": "a clinic"}, {"id": "c-020", "schema": "clinic_2", "business": "a clinic"}, {"id": "b-078", "schema": "courier_2", "business": "a courier service"}, {"id": "b-079", "schema": "courier_1", "business": "a courier service"}, {"id": "b-080", "schema": "clinic_2", "business": "a clinic"}], "9": [{"id": "b-081", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-082", "schema": "courier_2", "business": "a courier service"}, {"id": "b-083", "schema": "clinic_2", "business": "a clinic"}, {"id": "b-084", "schema": "salon_1", "business": "a salon"}, {"id": "b-085", "schema": "salon_2", "business": "a salon"}, {"id": "c-021", "schema": "courier_1", "business": "a courier service"}, {"id": "c-022", "schema": "grocery_1", "business": "a grocery shop"}, {"id": "b-086", "schema": "clinic_2", "business": "a clinic"}, {"id": "b-087", "schema": "courier_1", "business": "a courier service"}, {"id": "c-023", "schema": "courier_2", "business": "a courier service"}, {"id": "b-088", "schema": "clinic_1", "business": "a clinic"}, {"id": "c-024", "schema": "food_order_1", "business": "a restaurant"}, {"id": "b-089", "schema": "salon_2", "business": "a salon"}, {"id": "b-090", "schema": "salon_1", "business": "a salon"}, {"id": "b-091", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-092", "schema": "salon_2", "business": "a salon"}, {"id": "b-093", "schema": "courier_2", "business": "a courier service"}, {"id": "b-094", "schema": "courier_2", "business": "a courier service"}, {"id": "c-025", "schema": "salon_2", "business": "a salon"}, {"id": "c-026", "schema": "clinic_1", "business": "a clinic"}], "10": [{"id": "c-027", "schema": "clothing_1", "business": "an online clothing shop"}, {"id": "b-095", "schema": "salon_2", "business": "a salon"}, {"id": "b-096", "schema": "courier_2", "business": "a courier service"}, {"id": "b-097", "schema": "courier_1", "business": "a courier service"}, {"id": "b-098", "schema": "courier_1", "business": "a courier service"}, {"id": "c-028", "schema": "salon_1", "business": "a salon"}, {"id": "c-029", "schema": "courier_1", "business": "a courier service"}, {"id": "b-099", "schema": "courier_1", "business": "a courier service"}, {"id": "b-100", "schema": "salon_1", "business": "a salon"}, {"id": "b-101", "schema": "courier_1", "business": "a courier service"}, {"id": "b-102", "schema": "salon_1", "business": "a salon"}, {"id": "b-103", "schema": "clinic_1", "business": "a clinic"}, {"id": "c-030", "schema": "salon_1", "business": "a salon"}, {"id": "c-031", "schema": "grocery_1", "business": "a grocery shop"}, {"id": "b-104", "schema": "courier_2", "business": "a courier service"}, {"id": "b-105", "schema": "courier_2", "business": "a courier service"}, {"id": "c-032", "schema": "repair_1", "business": "a phone and appliance repair shop"}, {"id": "c-033", "schema": "repair_1", "business": "a phone and appliance repair shop"}, {"id": "c-034", "schema": "salon_2", "business": "a salon"}, {"id": "b-106", "schema": "courier_1", "business": "a courier service"}], "11": [{"id": "b-107", "schema": "courier_2", "business": "a courier service"}, {"id": "b-108", "schema": "courier_1", "business": "a courier service"}, {"id": "b-109", "schema": "salon_1", "business": "a salon"}, {"id": "b-110", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-111", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-112", "schema": "salon_1", "business": "a salon"}, {"id": "c-035", "schema": "food_order_1", "business": "a restaurant"}, {"id": "b-113", "schema": "salon_2", "business": "a salon"}, {"id": "b-114", "schema": "clinic_2", "business": "a clinic"}, {"id": "b-115", "schema": "courier_2", "business": "a courier service"}, {"id": "b-116", "schema": "courier_1", "business": "a courier service"}, {"id": "b-117", "schema": "salon_2", "business": "a salon"}, {"id": "b-118", "schema": "salon_2", "business": "a salon"}, {"id": "b-119", "schema": "clinic_2", "business": "a clinic"}, {"id": "c-036", "schema": "ledger_1", "business": "the app where you keep your shop's accounts"}, {"id": "b-120", "schema": "salon_1", "business": "a salon"}, {"id": "b-121", "schema": "courier_1", "business": "a courier service"}, {"id": "c-037", "schema": "courier_2", "business": "a courier service"}, {"id": "b-122", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-123", "schema": "salon_2", "business": "a salon"}], "12": [{"id": "c-038", "schema": "clinic_2", "business": "a clinic"}, {"id": "b-124", "schema": "courier_2", "business": "a courier service"}, {"id": "c-039", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-125", "schema": "salon_2", "business": "a salon"}, {"id": "b-126", "schema": "courier_2", "business": "a courier service"}, {"id": "b-127", "schema": "clinic_2", "business": "a clinic"}, {"id": "b-128", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-129", "schema": "clinic_2", "business": "a clinic"}, {"id": "c-040", "schema": "ledger_1", "business": "the app where you keep your shop's accounts"}, {"id": "b-130", "schema": "courier_1", "business": "a courier service"}, {"id": "b-131", "schema": "salon_2", "business": "a salon"}, {"id": "b-132", "schema": "salon_1", "business": "a salon"}, {"id": "c-041", "schema": "salon_1", "business": "a salon"}, {"id": "b-133", "schema": "salon_2", "business": "a salon"}, {"id": "c-042", "schema": "courier_2", "business": "a courier service"}, {"id": "c-043", "schema": "grocery_1", "business": "a grocery shop"}, {"id": "c-044", "schema": "clinic_2", "business": "a clinic"}, {"id": "b-134", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-135", "schema": "courier_2", "business": "a courier service"}, {"id": "b-136", "schema": "salon_1", "business": "a salon"}], "13": [{"id": "b-137", "schema": "salon_2", "business": "a salon"}, {"id": "b-138", "schema": "salon_2", "business": "a salon"}, {"id": "b-139", "schema": "clinic_2", "business": "a clinic"}, {"id": "b-140", "schema": "courier_1", "business": "a courier service"}, {"id": "b-141", "schema": "courier_2", "business": "a courier service"}, {"id": "c-045", "schema": "food_order_1", "business": "a restaurant"}, {"id": "c-046", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-142", "schema": "courier_2", "business": "a courier service"}, {"id": "c-047", "schema": "repair_1", "business": "a phone and appliance repair shop"}, {"id": "b-143", "schema": "courier_2", "business": "a courier service"}, {"id": "b-144", "schema": "salon_1", "business": "a salon"}, {"id": "b-145", "schema": "clinic_2", "business": "a clinic"}, {"id": "b-146", "schema": "courier_2", "business": "a courier service"}, {"id": "b-147", "schema": "salon_1", "business": "a salon"}, {"id": "b-148", "schema": "salon_2", "business": "a salon"}, {"id": "c-048", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-149", "schema": "clinic_1", "business": "a clinic"}, {"id": "b-150", "schema": "salon_1", "business": "a salon"}, {"id": "c-049", "schema": "grocery_1", "business": "a grocery shop"}, {"id": "c-050", "schema": "salon_2", "business": "a salon"}], "14": [{"id": "a-001", "schema": "tailoring_1", "business": "a tailor"}, {"id": "a-002", "schema": "food_order_1", "business": "a restaurant"}, {"id": "a-003", "schema": "tailoring_1", "business": "a tailor"}, {"id": "a-004", "schema": "grocery_1", "business": "a grocery shop"}, {"id": "a-005", "schema": "clothing_1", "business": "an online clothing shop"}, {"id": "a-006", "schema": "tailoring_1", "business": "a tailor"}, {"id": "a-007", "schema": "repair_1", "business": "a phone and appliance repair shop"}, {"id": "a-008", "schema": "tailoring_1", "business": "a tailor"}, {"id": "a-009", "schema": "grocery_1", "business": "a grocery shop"}, {"id": "a-010", "schema": "ledger_1", "business": "the app where you keep your shop's accounts"}, {"id": "a-011", "schema": "grocery_1", "business": "a grocery shop"}, {"id": "a-012", "schema": "grocery_1", "business": "a grocery shop"}, {"id": "a-013", "schema": "clothing_1", "business": "an online clothing shop"}, {"id": "a-014", "schema": "tailoring_1", "business": "a tailor"}, {"id": "a-015", "schema": "tailoring_1", "business": "a tailor"}, {"id": "a-016", "schema": "food_order_1", "business": "a restaurant"}, {"id": "a-017", "schema": "repair_1", "business": "a phone and appliance repair shop"}, {"id": "a-018", "schema": "tailoring_1", "business": "a tailor"}, {"id": "a-019", "schema": "clothing_1", "business": "an online clothing shop"}, {"id": "a-020", "schema": "grocery_1", "business": "a grocery shop"}], "15": [{"id": "a-021", "schema": "food_order_1", "business": "a restaurant"}, {"id": "a-022", "schema": "ledger_1", "business": "the app where you keep your shop's accounts"}, {"id": "a-023", "schema": "clothing_1", "business": "an online clothing shop"}, {"id": "a-024", "schema": "clothing_1", "business": "an online clothing shop"}, {"id": "a-025", "schema": "grocery_1", "business": "a grocery shop"}, {"id": "a-026", "schema": "food_order_1", "business": "a restaurant"}, {"id": "a-027", "schema": "repair_1", "business": "a phone and appliance repair shop"}, {"id": "a-028", "schema": "ledger_1", "business": "the app where you keep your shop's accounts"}, {"id": "a-029", "schema": "ledger_1", "business": "the app where you keep your shop's accounts"}, {"id": "a-030", "schema": "tailoring_1", "business": "a tailor"}, {"id": "a-031", "schema": "grocery_1", "business": "a grocery shop"}, {"id": "a-032", "schema": "food_order_1", "business": "a restaurant"}, {"id": "a-033", "schema": "ledger_1", "business": "the app where you keep your shop's accounts"}, {"id": "a-034", "schema": "food_order_1", "business": "a restaurant"}, {"id": "a-035", "schema": "grocery_1", "business": "a grocery shop"}, {"id": "a-036", "schema": "clothing_1", "business": "an online clothing shop"}, {"id": "a-037", "schema": "food_order_1", "business": "a restaurant"}, {"id": "a-038", "schema": "repair_1", "business": "a phone and appliance repair shop"}, {"id": "a-039", "schema": "clothing_1", "business": "an online clothing shop"}, {"id": "a-040", "schema": "grocery_1", "business": "a grocery shop"}], "16": [{"id": "a-041", "schema": "food_order_1", "business": "a restaurant"}, {"id": "a-042", "schema": "repair_1", "business": "a phone and appliance repair shop"}, {"id": "a-043", "schema": "clothing_1", "business": "an online clothing shop"}, {"id": "a-044", "schema": "ledger_1", "business": "the app where you keep your shop's accounts"}, {"id": "a-045", "schema": "ledger_1", "business": "the app where you keep your shop's accounts"}, {"id": "a-046", "schema": "grocery_1", "business": "a grocery shop"}, {"id": "a-047", "schema": "repair_1", "business": "a phone and appliance repair shop"}, {"id": "a-048", "schema": "repair_1", "business": "a phone and appliance repair shop"}, {"id": "a-049", "schema": "clothing_1", "business": "an online clothing shop"}, {"id": "a-050", "schema": "ledger_1", "business": "the app where you keep your shop's accounts"}, {"id": "a-051", "schema": "clothing_1", "business": "an online clothing shop"}, {"id": "a-052", "schema": "ledger_1", "business": "the app where you keep your shop's accounts"}, {"id": "a-053", "schema": "food_order_1", "business": "a restaurant"}, {"id": "a-054", "schema": "repair_1", "business": "a phone and appliance repair shop"}, {"id": "a-055", "schema": "tailoring_1", "business": "a tailor"}, {"id": "a-056", "schema": "ledger_1", "business": "the app where you keep your shop's accounts"}, {"id": "a-057", "schema": "repair_1", "business": "a phone and appliance repair shop"}, {"id": "a-058", "schema": "grocery_1", "business": "a grocery shop"}, {"id": "a-059", "schema": "grocery_1", "business": "a grocery shop"}, {"id": "a-060", "schema": "repair_1", "business": "a phone and appliance repair shop"}], "17": [{"id": "a-061", "schema": "tailoring_1", "business": "a tailor"}, {"id": "a-062", "schema": "repair_1", "business": "a phone and appliance repair shop"}, {"id": "a-063", "schema": "clothing_1", "business": "an online clothing shop"}, {"id": "a-064", "schema": "ledger_1", "business": "the app where you keep your shop's accounts"}, {"id": "a-065", "schema": "clothing_1", "business": "an online clothing shop"}, {"id": "a-066", "schema": "food_order_1", "business": "a restaurant"}, {"id": "a-067", "schema": "tailoring_1", "business": "a tailor"}, {"id": "a-068", "schema": "food_order_1", "business": "a restaurant"}, {"id": "a-069", "schema": "ledger_1", "business": "the app where you keep your shop's accounts"}, {"id": "a-070", "schema": "repair_1", "business": "a phone and appliance repair shop"}, {"id": "a-071", "schema": "tailoring_1", "business": "a tailor"}, {"id": "a-072", "schema": "clothing_1", "business": "an online clothing shop"}, {"id": "a-073", "schema": "repair_1", "business": "a phone and appliance repair shop"}, {"id": "a-074", "schema": "grocery_1", "business": "a grocery shop"}, {"id": "a-075", "schema": "tailoring_1", "business": "a tailor"}, {"id": "a-076", "schema": "repair_1", "business": "a phone and appliance repair shop"}, {"id": "a-077", "schema": "repair_1", "business": "a phone and appliance repair shop"}, {"id": "a-078", "schema": "grocery_1", "business": "a grocery shop"}, {"id": "a-079", "schema": "repair_1", "business": "a phone and appliance repair shop"}, {"id": "a-080", "schema": "tailoring_1", "business": "a tailor"}], "18": [{"id": "a-081", "schema": "ledger_1", "business": "the app where you keep your shop's accounts"}, {"id": "a-082", "schema": "grocery_1", "business": "a grocery shop"}, {"id": "a-083", "schema": "food_order_1", "business": "a restaurant"}, {"id": "a-084", "schema": "tailoring_1", "business": "a tailor"}, {"id": "a-085", "schema": "clothing_1", "business": "an online clothing shop"}, {"id": "a-086", "schema": "clothing_1", "business": "an online clothing shop"}, {"id": "a-087", "schema": "food_order_1", "business": "a restaurant"}, {"id": "a-088", "schema": "grocery_1", "business": "a grocery shop"}, {"id": "a-089", "schema": "tailoring_1", "business": "a tailor"}, {"id": "a-090", "schema": "grocery_1", "business": "a grocery shop"}, {"id": "a-091", "schema": "repair_1", "business": "a phone and appliance repair shop"}, {"id": "a-092", "schema": "ledger_1", "business": "the app where you keep your shop's accounts"}, {"id": "a-093", "schema": "clothing_1", "business": "an online clothing shop"}, {"id": "a-094", "schema": "food_order_1", "business": "a restaurant"}, {"id": "a-095", "schema": "food_order_1", "business": "a restaurant"}, {"id": "a-096", "schema": "food_order_1", "business": "a restaurant"}, {"id": "a-097", "schema": "ledger_1", "business": "the app where you keep your shop's accounts"}, {"id": "a-098", "schema": "tailoring_1", "business": "a tailor"}, {"id": "a-099", "schema": "food_order_1", "business": "a restaurant"}, {"id": "a-100", "schema": "ledger_1", "business": "the app where you keep your shop's accounts"}]}, "schemas": {"clinic_1": {"patient": {"type": "text", "required": true}, "doctor": {"type": "text", "required": true}, "day": {"type": "text", "required": true}, "time": {"type": "text", "required": false}, "phone": {"type": "text", "required": true}}, "clinic_2": {"patient_name": {"type": "text", "required": true}, "age": {"type": "number", "required": true}, "symptoms": {"type": "text", "required": true}, "visit_type": {"type": "choice", "options": ["first visit", "follow-up"], "required": false}, "preferred_day": {"type": "text", "required": false}}, "clothing_1": {"items": {"type": "list", "required": true, "items": {"product": {"type": "text"}, "size": {"type": "choice", "options": ["small", "medium", "large", "extra large"]}, "colour": {"type": "text"}, "quantity": {"type": "number"}}}, "address": {"type": "text", "required": true}, "phone": {"type": "text", "required": true}}, "courier_1": {"pickup": {"type": "text", "required": true}, "drop_off": {"type": "text", "required": true}, "parcel": {"type": "text", "required": true}, "receiver_phone": {"type": "text", "required": true}, "weight_kg": {"type": "number", "required": false}}, "courier_2": {"shipments": {"type": "list", "required": true, "items": {"contents": {"type": "text"}, "quantity": {"type": "number"}}}, "destination_city": {"type": "text", "required": true}, "sender_name": {"type": "text", "required": true}, "speed": {"type": "choice", "options": ["same day", "overnight", "standard"], "required": false}, "cash_to_collect": {"type": "number", "required": false}}, "food_order_1": {"items": {"type": "list", "required": true, "items": {"item": {"type": "text"}, "quantity": {"type": "number"}}}, "address": {"type": "text", "required": true}, "phone": {"type": "text", "required": true}, "payment": {"type": "choice", "options": ["cash", "card", "online"], "required": false}}, "grocery_1": {"items": {"type": "list", "required": true, "items": {"product": {"type": "text"}, "amount": {"type": "number"}, "unit": {"type": "choice", "options": ["kg", "gram", "litre", "packet", "dozen", "piece"]}}}, "address": {"type": "text", "required": true}, "delivery_time": {"type": "text", "required": false}}, "home_services_1": {"service": {"type": "choice", "options": ["plumber", "electrician", "carpenter", "AC technician"], "required": true}, "problem": {"type": "text", "required": true}, "address": {"type": "text", "required": true}, "phone": {"type": "text", "required": true}, "when": {"type": "text", "required": false}}, "home_services_2": {"work_needed": {"type": "text", "required": true}, "area": {"type": "text", "required": true}, "preferred_day": {"type": "text", "required": true}, "budget": {"type": "number", "required": false}, "urgent": {"type": "choice", "options": ["yes", "no"], "required": false}}, "ledger_1": {"customer": {"type": "text", "required": true}, "amount": {"type": "number", "required": true}, "entry": {"type": "choice", "options": ["credit given", "payment received"], "required": true}, "date": {"type": "text", "required": false}}, "repair_1": {"device": {"type": "text", "required": true}, "problem": {"type": "text", "required": true}, "phone": {"type": "text", "required": true}, "budget": {"type": "number", "required": false}, "handover": {"type": "choice", "options": ["home pickup", "shop drop-off"], "required": false}}, "salon_1": {"services": {"type": "list", "required": true, "items": {"service": {"type": "text"}, "people": {"type": "number"}}}, "day": {"type": "text", "required": true}, "time": {"type": "text", "required": true}, "name": {"type": "text", "required": true}}, "salon_2": {"service": {"type": "text", "required": true}, "customer_type": {"type": "choice", "options": ["woman", "man", "child"], "required": true}, "date": {"type": "text", "required": true}, "stylist": {"type": "text", "required": false}, "budget": {"type": "number", "required": false}, "at_home": {"type": "choice", "options": ["yes", "no"], "required": false}}, "tailoring_1": {"garment": {"type": "text", "required": true}, "work": {"type": "text", "required": true}, "ready_by": {"type": "text", "required": true}, "quantity": {"type": "number", "required": false}, "name": {"type": "text", "required": false}}}, "long_number": "(?\u003c![0-9])(?:(?:\\+|00)?92[\\s./()-]*0?|0)[\\s./()-]*[1-9](?:[\\s./()-]*[0-9]){8,9}|\\+[0-9](?:[\\s./()-]*[0-9]){8,13}|[0-9](?:-?[0-9]){9,}"}</script>
+<script>
+"use strict";
+// The Python code in testset.py checks every label again. The checks here only
+// help you notice a mistake while the message is still in front of you.
+
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const $ = (selector) => document.querySelector(selector);
+
+// What we're working on:
+// {pack, writer, labeller, current, messages: [{id, message, done, answers: [{is_request, data}]}]}
+// "data" holds exactly what was typed. It's turned into real values on download.
+let state = null;
+let split = null;
+
+const pad = (number) => String(number).padStart(2, "0");
+const storageKey = (pack, labeller) => `labels-${pad(pack)}-${labeller}`;
+const readable = (name) => name.replaceAll("_", " ");
+const labeller = () => $("input[name=labeller]:checked").value;
+const schemaOf = (index) => DATA.schemas[DATA.packs[state.pack][index].schema];
+
+// ---------- Saving in this browser ----------
+// We use the browser's database because it confirms each save. The simpler
+// localStorage doesn't, and in testing it sometimes lost work on a reload.
+
+const database = new Promise((resolve, reject) => {
+  const request = indexedDB.open("labels", 1);
+  request.onupgradeneeded = () => request.result.createObjectStore("work");
+  request.onsuccess = () => resolve(request.result);
+  request.onerror = () => reject(request.error);
+});
+
+// Gives undefined if there is nothing saved, or if this browser can't save.
+async function read(key) {
+  try {
+    const request = (await database).transaction("work").objectStore("work").get(key);
+    return await new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  } catch {
+    return undefined;
+  }
+}
+
+// Each open tab has its own ID. If another tab has saved this pack since we
+// opened it, we don't overwrite its newer work, and give false.
+const thisTab = `${Date.now()}-${Math.random()}`;
+
+async function write(work, takeOver) {
+  const transaction = (await database).transaction("work", "readwrite", { durability: "strict" });
+  const store = transaction.objectStore("work");
+  const key = storageKey(work.pack, work.labeller);
+  const existing = store.get(key);
+  let allowed = true;
+  existing.onsuccess = () => {
+    allowed = takeOver || !existing.result || existing.result.savedBy === thisTab;
+    if (!allowed) return;
+    store.put({ ...work, savedBy: thisTab }, key);
+    store.put(key, "last");
+  };
+  return new Promise((resolve, reject) => {
+    transaction.oncomplete = () => resolve(allowed);
+    transaction.onerror = transaction.onabort = () => reject(transaction.error);
+  });
+}
+
+let latestSave = 0;
+let unsaved = false;
+
+async function save(takeOver = false) {
+  const thisSave = ++latestSave;
+  unsaved = true;
+  $("#saved").className = "";
+  $("#saved").textContent = "Saving…";
+  try {
+    const allowed = await write(state, takeOver);
+    if (thisSave !== latestSave) return; // something newer is still being saved
+    unsaved = false;
+    $("#saved").textContent = allowed ? "Saved in this browser."
+      : "Not saved. This pack is open in another tab, which has the newer work. Close this tab.";
+    $("#saved").className = allowed ? "" : "warning";
+  } catch {
+    $("#saved").className = "warning";
+    $("#saved").textContent = "This browser can't save your work. Press \"Save a backup\" often.";
+  }
+}
+
+window.addEventListener("beforeunload", (event) => { if (unsaved) event.preventDefault(); });
+
+// ---------- Splitting the writer's reply ----------
+
+// The same check as has_real_number in cards.py.
+const hasRealNumber = (message) =>
+  (message.match(new RegExp(DATA.long_number, "g")) ?? []).some((number) => !number.replace(/[^0-9]/g, "").includes("000"));
+
+function splitReply(text) {
+  const lines = text
+    .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, "") // invisible marks WhatsApp adds
+    .split(/\r?\n/)
+    // Copying several messages adds "[10:15 pm, 30/12/2026] Name: " to each one.
+    .map((line) => line.replace(/^\s*\[[^\]]*\d:\d\d[^\]]*\]\s*[^:]+:\s?/, ""))
+    .map((line) => line.replace(/^\s*\d[\d/.-]*,\s*\d+:\d\d[^-]*-\s*[^:]+:\s?/, ""));
+
+  const messages = [];
+  for (const line of lines) {
+    // "1.5 kilo" at the start of a line is part of a message, not message 1.
+    const start = line.match(/^\s*(\d{1,3})\s*[.)](?!\d)\s*(.*)$/);
+    if (start) {
+      if (Number(start[1]) !== messages.length + 1) {
+        throw new Error(`Message ${messages.length + 1} is missing or out of order. The next number found is ${start[1]}.`);
+      }
+      messages.push(start[2]);
+    } else if (messages.length && line.trim()) {
+      messages[messages.length - 1] += "\n" + line.trim();
+    }
+  }
+  if (messages.length !== 20) {
+    throw new Error(`Found ${messages.length} messages, not 20.${messages.length < 20 ? ` Message ${messages.length + 1} is missing.` : ""}`);
+  }
+  const empty = messages.findIndex((message) => !message.trim());
+  if (empty >= 0) throw new Error(`Message ${empty + 1} is empty.`);
+  const real = messages.findIndex(hasRealNumber);
+  if (real >= 0) {
+    throw new Error(`Message ${real + 1} seems to have a real phone or ID number. Change it to the made-up number on the card, which contains 0000.`);
+  }
+  return messages.map((message) => message.trim());
+}
+
+// ---------- Checking what was typed ----------
+
+const clean = (text) => text.trim().split(/\s+/).join(" ").toLowerCase().replace(/^[ .,!?;:'"()]+|[ .,!?;:'"()]+$/g, "");
+
+function isCopied(text, message) {
+  const part = clean(text);
+  if (!part) return false;
+  const kind = (character) => /\p{Nd}/u.test(character) ? "\\p{Nd}" : /\p{L}/u.test(character) ? "\\p{L}" : "(?!)";
+  const literal = part.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+  return new RegExp(`(?<!${kind(part[0])})${literal}(?!${kind(part.at(-1))})`, "u").test(clean(message));
+}
+
+function warningFor(field, value, message) {
+  if (!value.trim()) return "";
+  if (field.type === "number" && toNumber(value) === null) return "Write the number in digits, such as 1500 or 2.5.";
+  if (field.type === "text" && !isCopied(value, message)) return "This is not in the message. Copy it exactly as written.";
+  return "";
+}
+
+function toNumber(text) {
+  const digits = text.trim().replace(/,(?=\d{2,3}(\D|$))/g, "");
+  return /^\d+(\.\d+)?$/.test(digits) ? Number(digits) : null;
+}
+
+function toValue(field, value) {
+  if (field.type === "list") {
+    const items = value
+      .map((item) => Object.fromEntries(Object.entries(field.items).map(([name, part]) => [name, toValue(part, item[name])])))
+      .filter((item) => Object.values(item).some((part) => part !== null));
+    return items.length ? items : null;
+  }
+  if (!value.trim()) return null;
+  return field.type === "number" ? toNumber(value) : value.trim();
+}
+
+function problemsWith(index) {
+  const { message, answers } = state.messages[index];
+  for (const answer of answers) {
+    if (answer.is_request === null) return "Say whether this is a request.";
+    if (!answer.is_request) continue;
+    for (const [name, field] of Object.entries(schemaOf(index))) {
+      const parts = field.type === "list"
+        ? answer.data[name].flatMap((item) => Object.entries(field.items).map(([part, itemField]) => [itemField, item[part]]))
+        : [[field, answer.data[name]]];
+      if (parts.some(([part, value]) => warningFor(part, value, message))) return `Fix the warning under "${readable(name)}" first.`;
+    }
+  }
+  return "";
+}
+
+// ---------- Building the form ----------
+
+const blank = (field) => field.type === "list" ? [] : "";
+const blankAnswer = (schema) => ({
+  is_request: null,
+  data: Object.fromEntries(Object.entries(schema).map(([name, field]) => [name, blank(field)])),
+});
+
+function element(tag, attributes = {}, ...children) {
+  const made = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) {
+    if (name.startsWith("on")) made.addEventListener(name.slice(2), value);
+    else if (value !== false) made.setAttribute(name, value === true ? "" : value);
+  }
+  made.append(...children);
+  return made;
+}
+
+function changed() {
+  state.messages[state.current].done = false;
+  $("#done-error").textContent = "";
+  save();
+  showProgress();
+}
+
+let nextId = 0;
+
+function inputFor(field, path, holder, key, hint, refresh) {
+  const id = `field-${nextId++}`;
+  const { message } = state.messages[state.current];
+  const warning = element("p", { class: "warning", "data-warning": path, id: `${id}-warning` });
+  const show = () => { warning.textContent = warningFor(field, holder[key], message); };
+  const attributes = {
+    id, "data-field": path, "aria-describedby": `${id}-warning`,
+    oninput: (event) => { holder[key] = event.target.value; show(); changed(); refresh(); },
+  };
+  const input = field.type === "choice"
+    ? element("select", attributes, element("option", { value: "" }, "(empty)"),
+        ...field.options.map((option) => element("option", { value: option }, option)))
+    : element("input", { ...attributes, type: "text", autocomplete: "off", inputmode: field.type === "number" ? "decimal" : "text" });
+  input.value = holder[key];
+  show();
+  return element("div", {}, element("label", { for: id }, readable(key), " ", element("span", { class: "hint" }, hint)), input, warning);
+}
+
+function listFor(name, field, answer, refresh) {
+  const items = answer.data[name];
+  const rows = items.map((item, index) => element("div", { class: "item stack" },
+    element("div", { class: "fields" }, ...Object.entries(field.items).map(([part, itemField]) =>
+      inputFor(itemField, `${name}.${index}.${part}`, item, part, itemField.type, refresh))),
+    element("div", {}, element("button", { type: "button", onclick: () => { items.splice(index, 1); changed(); showMessage(); } }, "Remove this item"))));
+  const add = () => {
+    items.push(Object.fromEntries(Object.keys(field.items).map((part) => [part, ""])));
+    changed();
+    showMessage();
+  };
+  return element("div", { class: "list" },
+    element("label", {}, readable(name), " ", element("span", { class: "hint" }, `list${field.required ? ", required" : ""}`)),
+    ...rows, element("div", {}, element("button", { type: "button", onclick: add }, "Add an item")));
+}
+
+function answerForm(answer, number, schema) {
+  const { answers } = state.messages[state.current];
+  const asksFor = element("p", { class: "asks-for quiet" });
+  const refresh = () => {
+    const missing = Object.entries(schema).filter(([name, field]) => field.required && toValue(field, answer.data[name]) === null);
+    asksFor.textContent = missing.length
+      ? `The right reply is to ask for: ${missing.map(([name]) => readable(name)).join(", ")}.`
+      : "Nothing required is missing.";
+  };
+  const option = (value, text) => element("label", { class: "choice" },
+    element("input", {
+      type: "radio", name: `request-${number}`, checked: answer.is_request === value,
+      onchange: () => { answer.is_request = value; changed(); showMessage(); },
+    }), text);
+  const form = element("div", { class: "stack" });
+  if (answers.length > 1) {
+    form.append(element("div", { class: "row" }, element("h2", {}, `Fair answer ${number + 1}`),
+      element("button", { type: "button", onclick: () => { answers.splice(number, 1); changed(); showMessage(); } }, "Remove this answer")));
+  }
+  form.append(element("fieldset", { class: "row" }, element("legend", {}, "Is this a request?"),
+    option(true, "Yes, it's what this form is for"), option(false, "No, it isn't a request")));
+  if (answer.is_request) {
+    refresh();
+    form.append(element("div", { class: "fields" }, ...Object.entries(schema).map(([name, field]) =>
+      field.type === "list" ? listFor(name, field, answer, refresh)
+        : inputFor(field, name, answer.data, name, field.required ? `${field.type}, required` : field.type, refresh))), asksFor);
+  }
+  return form;
+}
+
+// ---------- Showing the page ----------
+
+function showProgress() {
+  const finished = state.messages.filter((message) => message.done).length;
+  $("#progress").textContent = `${finished} of 20 done.`;
+  $("#download").disabled = finished < state.messages.length;
+  $("#messages").replaceChildren(...state.messages.map((message, index) => element("button", {
+    type: "button", class: message.done ? "done" : "", "aria-current": String(index === state.current),
+    "aria-label": `Message ${index + 1}${message.done ? ", done" : ""}`,
+    onclick: () => { state.current = index; save(); showMessage(); },
+  }, message.done ? `${index + 1} ✓` : String(index + 1))));
+}
+
+function showMessage() {
+  const { message, answers } = state.messages[state.current];
+  const schema = schemaOf(state.current);
+  $("#start").hidden = true;
+  $("#work").hidden = false;
+  $("#title").textContent = `Pack ${state.pack}, writer ${state.writer}${state.labeller === "second" ? ", second labeller" : ""}`;
+  $("#business").textContent = `Message ${state.current + 1}, sent to ${DATA.packs[state.pack][state.current].business}`;
+  $("#message").textContent = message;
+  $("#done-error").textContent = "";
+  $("#answers").replaceChildren(...answers.map((answer, number) => answerForm(answer, number, schema)));
+  showProgress();
+}
+
+function showStart() {
+  $("#work").hidden = true;
+  $("#start").hidden = false;
+  $("#setup").hidden = false;
+  $("#preview").hidden = true;
+  $("#start-error").textContent = "";
+  $("#reply").value = "";
+  offerResume();
+}
+
+const chosenKey = () => storageKey($("#pack").value, labeller());
+const countDone = (work) => work.messages.filter((message) => message.done).length;
+
+// We never open saved work by ourselves. On a shared computer, that could show
+// the second labeller the first one's answers.
+async function offerResume() {
+  const key = chosenKey();
+  const work = await read(key);
+  if (key !== chosenKey()) return; // the choice changed while we were reading
+  $("#resume").hidden = !work;
+  if (work) $("#resume").textContent = `Continue pack ${work.pack} as ${work.labeller} labeller (${countDone(work)} of 20 done)`;
+}
+
+async function mayReplaceSaved(work) {
+  const saved = await read(storageKey(work.pack, work.labeller));
+  return !saved || confirm(`This browser already has work on pack ${work.pack}, with ${countDone(saved)} of 20 done. `
+    + `Replace it with this version, which has ${countDone(work)} of 20 done?`);
+}
+
+function use(newState) {
+  state = newState;
+  $("#pack").value = state.pack;
+  $(`input[name=labeller][value=${state.labeller}]`).checked = true;
+  save(true);
+  showMessage();
+}
+
+// ---------- Files ----------
+
+function exportFile() {
+  const { pack, writer, labeller, messages } = state;
+  return {
+    pack, writer, labeller,
+    messages: messages.map(({ id, message, answers }, index) => ({
+      id, message,
+      answers: answers.map((answer) => ({
+        is_request: answer.is_request,
+        data: Object.fromEntries(Object.entries(schemaOf(index)).map(([name, field]) =>
+          [name, answer.is_request ? toValue(field, answer.data[name]) : null])),
+      })),
+    })),
+  };
+}
+
+function importFile(file) {
+  if (file.backup) return file.backup;
+  const cards = DATA.packs[file.pack];
+  const toText = (field, value) => field.type === "list"
+    ? (value ?? []).map((item) => Object.fromEntries(Object.entries(field.items).map(([name, part]) => [name, toText(part, item[name])])))
+    : value === null ? "" : String(value);
+  return {
+    pack: file.pack, writer: file.writer, labeller: file.labeller, current: 0,
+    messages: file.messages.map(({ id, message, answers }, index) => ({
+      id, message, done: true,
+      answers: answers.map((answer) => ({
+        is_request: answer.is_request,
+        data: Object.fromEntries(Object.entries(DATA.schemas[cards[index].schema]).map(([name, field]) => [name, toText(field, answer.data[name])])),
+      })),
+    })),
+  };
+}
+
+function downloadFile(name, contents) {
+  const link = element("a", {
+    download: name,
+    href: URL.createObjectURL(new Blob([JSON.stringify(contents, null, 2) + "\n"], { type: "application/json" })),
+  });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+const fileName = (ending) => `pack-${pad(state.pack)}${state.labeller === "second" ? "-second" : ""}${ending}.json`;
+
+// ---------- Buttons ----------
+
+$("#pack").append(...Object.keys(DATA.packs).map((pack) => element("option", { value: pack }, `Pack ${pack}`)));
+$("#pack").addEventListener("change", offerResume);
+document.querySelectorAll("input[name=labeller]").forEach((input) => input.addEventListener("change", offerResume));
+
+$("#split").addEventListener("click", () => {
+  $("#start-error").textContent = "";
+  try {
+    if (!/^w[1-9]\d*$/.test($("#writer").value.trim())) throw new Error("Enter the writer's code, such as w3. Never use a name.");
+    split = splitReply($("#reply").value);
+  } catch (error) {
+    $("#start-error").textContent = error.message;
+    return;
+  }
+  const pack = $("#pack").value;
+  $("#preview h2").textContent = `Check that this is pack ${pack}, split into the right 20 messages`;
+  $("#preview ol").replaceChildren(...split.map((message, index) => element("li", {},
+    element("div", { class: "hint" }, `To ${DATA.packs[pack][index].business}`), element("span", { class: "text" }, message))));
+  $("#setup").hidden = true;
+  $("#preview").hidden = false;
+});
+$("#back-to-edit").addEventListener("click", () => { $("#preview").hidden = true; $("#setup").hidden = false; });
+
+$("#confirm").addEventListener("click", async () => {
+  const pack = Number($("#pack").value);
+  const work = {
+    pack, writer: $("#writer").value.trim(), labeller: labeller(), current: 0,
+    messages: DATA.packs[pack].map((card, index) => ({
+      id: card.id, message: split[index], done: false, answers: [blankAnswer(DATA.schemas[card.schema])],
+    })),
+  };
+  if (await mayReplaceSaved(work)) use(work);
+});
+
+$("#resume").addEventListener("click", async () => use(await read(chosenKey())));
+$("#to-start").addEventListener("click", showStart);
+
+$("#open").addEventListener("change", async (event) => {
+  try {
+    const work = importFile(JSON.parse(await event.target.files[0].text()));
+    if (await mayReplaceSaved(work)) use(work);
+  } catch {
+    $("#start-error").textContent = "This file can't be opened. Choose a pack file that this page made.";
+  }
+  event.target.value = "";
+});
+
+$("#add-answer").addEventListener("click", () => {
+  const { answers } = state.messages[state.current];
+  answers.push(structuredClone(answers.at(-1)));
+  changed();
+  showMessage();
+});
+
+$("#done").addEventListener("click", () => {
+  const problem = problemsWith(state.current);
+  if (problem) { $("#done-error").textContent = problem; return; }
+  state.messages[state.current].done = true;
+  const next = state.messages.findIndex((message) => !message.done);
+  if (next >= 0) state.current = next;
+  save();
+  showMessage();
+  $("#title").scrollIntoView({ block: "nearest" });
+});
+
+$("#backup").addEventListener("click", () => downloadFile(fileName("-backup"), { backup: state }));
+$("#download").addEventListener("click", () => downloadFile(fileName(""), exportFile()));
+
+// Choose the pack we worked on last, ready to continue.
+(async () => {
+  const last = await read("last");
+  const work = last && await read(last);
+  if (work) {
+    $("#pack").value = work.pack;
+    $(`input[name=labeller][value=${work.labeller}]`).checked = true;
+  }
+  offerResume();
+})();
+</script>
+</body>
+</html>
