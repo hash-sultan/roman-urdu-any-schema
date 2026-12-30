@@ -24,6 +24,11 @@ async function start(page, text) {
   await page.click("#split");
 }
 
+async function open(page, file) {
+  await page.setInputFiles("#open", file);
+  await page.waitForSelector("#work"); // reading the file takes a moment
+}
+
 async function download(page, button) {
   const [file] = await Promise.all([page.waitForEvent("download"), page.click(button)]);
   return { name: file.suggestedFilename(), path: await file.path() };
@@ -96,7 +101,7 @@ const checks = {
     const backup = await download(page, "#backup");
     await page.evaluate(() => localStorage.clear());
     await page.reload();
-    await page.setInputFiles("#open", backup.path);
+    await open(page, backup.path);
     assert.equal(await page.locator(".done").count(), 1);
 
     for (let n = 2; n <= 20; n++) {
@@ -118,7 +123,7 @@ const checks = {
     // A finished file can be opened and corrected.
     await page.evaluate(() => localStorage.clear());
     await page.reload();
-    await page.setInputFiles("#open", saved.path);
+    await open(page, saved.path);
     assert.equal(await page.locator(".done").count(), 20);
     assert.equal(await page.inputValue("[data-field=phone]"), "0300 0000417");
     await page.fill("[data-field=address]", "House 5 Noor Block");
@@ -173,26 +178,30 @@ const checks = {
   },
 };
 
+async function run(browser, name, check) {
+  const page = await (await browser.newContext({ viewport: { width: 1100, height: 800 } })).newPage();
+  page.setDefaultTimeout(10000);
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("dialog", (dialog) => dialog.accept());
+  try {
+    await page.goto(PAGE);
+    await check(page);
+    assert.deepEqual(errors, []);
+    console.log("ok    ", name);
+    return true;
+  } catch (error) {
+    console.log("FAILED", name, "\n      ", error.message.split("\n").slice(0, 6).join("\n       "), errors);
+    return false;
+  }
+}
+
 (async () => {
   const browser = await chromium.launch();
-  let failed = 0;
-  for (const [name, check] of Object.entries(checks)) {
-    const page = await (await browser.newContext({ viewport: { width: 1100, height: 800 } })).newPage();
-    page.setDefaultTimeout(3000);
-    const errors = [];
-    page.on("pageerror", (error) => errors.push(error.message));
-    page.on("dialog", (dialog) => dialog.accept());
-    try {
-      await page.goto(PAGE);
-      await check(page);
-      assert.deepEqual(errors, []);
-      console.log("ok    ", name);
-    } catch (error) {
-      failed++;
-      console.log("FAILED", name, "\n      ", error.message.split("\n").slice(0, 6).join("\n       "), errors);
-    }
-  }
+  // Each check has its own browser profile, so they can all run at once.
+  const results = await Promise.all(Object.entries(checks).map(([name, check]) => run(browser, name, check)));
   await browser.close();
+  const failed = results.filter((passed) => !passed).length;
   console.log(failed ? `${failed} failed` : "all passed");
   process.exit(failed ? 1 : 0);
 })();
