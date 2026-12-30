@@ -1,0 +1,6 @@
+{
+  "services": {"type": "list", "required": true, "items": {"service": {"type": "text"}, "people": {"type": "number"}}},
+  "day": {"type": "text", "required": true},
+  "time": {"type": "text", "required": true},
+  "name": {"type": "text", "required": true}
+}

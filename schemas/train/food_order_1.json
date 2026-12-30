@@ -1,0 +1,6 @@
+{
+  "items": {"type": "list", "required": true, "items": {"item": {"type": "text"}, "quantity": {"type": "number"}}},
+  "address": {"type": "text", "required": true},
+  "phone": {"type": "text", "required": true},
+  "payment": {"type": "choice", "options": ["cash", "card", "online"], "required": false}
+}

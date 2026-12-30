@@ -1,0 +1,6 @@
+{
+  "customer": {"type": "text", "required": true},
+  "amount": {"type": "number", "required": true},
+  "entry": {"type": "choice", "options": ["credit given", "payment received"], "required": true},
+  "date": {"type": "text", "required": false}
+}

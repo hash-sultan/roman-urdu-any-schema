@@ -1,0 +1,8 @@
+{
+  "service": {"type": "text", "required": true},
+  "customer_type": {"type": "choice", "options": ["woman", "man", "child"], "required": true},
+  "date": {"type": "text", "required": true},
+  "stylist": {"type": "text", "required": false},
+  "budget": {"type": "number", "required": false},
+  "at_home": {"type": "choice", "options": ["yes", "no"], "required": false}
+}

@@ -1,0 +1,7 @@
+{
+  "work_needed": {"type": "text", "required": true},
+  "area": {"type": "text", "required": true},
+  "preferred_day": {"type": "text", "required": true},
+  "budget": {"type": "number", "required": false},
+  "urgent": {"type": "choice", "options": ["yes", "no"], "required": false}
+}

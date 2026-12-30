@@ -1,0 +1,7 @@
+{
+  "pickup": {"type": "text", "required": true},
+  "drop_off": {"type": "text", "required": true},
+  "parcel": {"type": "text", "required": true},
+  "receiver_phone": {"type": "text", "required": true},
+  "weight_kg": {"type": "number", "required": false}
+}

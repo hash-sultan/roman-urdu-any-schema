@@ -1,0 +1,7 @@
+{
+  "patient": {"type": "text", "required": true},
+  "doctor": {"type": "text", "required": true},
+  "day": {"type": "text", "required": true},
+  "time": {"type": "text", "required": false},
+  "phone": {"type": "text", "required": true}
+}

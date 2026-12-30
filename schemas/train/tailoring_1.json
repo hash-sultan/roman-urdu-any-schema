@@ -1,0 +1,7 @@
+{
+  "garment": {"type": "text", "required": true},
+  "work": {"type": "text", "required": true},
+  "ready_by": {"type": "text", "required": true},
+  "quantity": {"type": "number", "required": false},
+  "name": {"type": "text", "required": false}
+}

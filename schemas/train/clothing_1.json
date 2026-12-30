@@ -1,0 +1,5 @@
+{
+  "items": {"type": "list", "required": true, "items": {"product": {"type": "text"}, "size": {"type": "choice", "options": ["small", "medium", "large", "extra large"]}, "colour": {"type": "text"}, "quantity": {"type": "number"}}},
+  "address": {"type": "text", "required": true},
+  "phone": {"type": "text", "required": true}
+}

@@ -1,0 +1,7 @@
+{
+  "device": {"type": "text", "required": true},
+  "problem": {"type": "text", "required": true},
+  "phone": {"type": "text", "required": true},
+  "budget": {"type": "number", "required": false},
+  "handover": {"type": "choice", "options": ["home pickup", "shop drop-off"], "required": false}
+}

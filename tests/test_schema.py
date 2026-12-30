@@ -3,7 +3,7 @@ import json
 import pytest
 
 from helpers import FIXTURES, FOOD, REPAIR, REPAIR_MSG, REPAIR_OK, change
-from schema import clean_text, label_problems, load_schema, shape_problems
+from schema import clean_text, find_schema, label_problems, load_schema, shape_problems
 
 
 @pytest.mark.parametrize("name, expected", [("food_order", FOOD), ("repair", REPAIR)])
@@ -25,6 +25,23 @@ def test_bad_field_lists_are_refused(tmp_path, bad):
     path.write_text(json.dumps(bad))
     with pytest.raises(ValueError):
         load_schema(path)
+
+
+def test_a_broken_field_list_is_named(tmp_path):
+    (tmp_path / "x_1.json").write_text("{oops")
+    with pytest.raises(ValueError, match="x_1.json"):
+        load_schema(tmp_path / "x_1.json")
+
+
+def test_field_lists_are_found_in_subfolders(tmp_path):
+    (tmp_path / "test").mkdir()
+    (tmp_path / "test" / "x_1.json").write_text(json.dumps(REPAIR))
+    assert find_schema(tmp_path, "x_1") == REPAIR
+    with pytest.raises(ValueError, match="x_2"):
+        find_schema(tmp_path, "x_2")
+    (tmp_path / "x_1.json").write_text(json.dumps(REPAIR))   # now there are two
+    with pytest.raises(ValueError, match="x_1"):
+        find_schema(tmp_path, "x_1")
 
 
 def test_good_shape_has_no_problems():

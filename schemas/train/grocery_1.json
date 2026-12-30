@@ -1,0 +1,5 @@
+{
+  "items": {"type": "list", "required": true, "items": {"product": {"type": "text"}, "amount": {"type": "number"}, "unit": {"type": "choice", "options": ["kg", "gram", "litre", "packet", "dozen", "piece"]}}},
+  "address": {"type": "text", "required": true},
+  "delivery_time": {"type": "text", "required": false}
+}
