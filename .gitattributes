@@ -1,0 +1,4 @@
+# Keep these files byte for byte the same on every computer. Otherwise Windows
+# could change their line endings, and the locked files' fingerprints with them.
+data/** -text
+schemas/** -text
