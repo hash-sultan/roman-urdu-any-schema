@@ -7,6 +7,9 @@ pack-*.json
 data/second_labels/
 data/test_*.jsonl
 
+# Trial runs on the hand-made messages
+/trial/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
