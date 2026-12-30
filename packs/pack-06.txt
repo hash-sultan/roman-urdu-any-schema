@@ -10,9 +10,9 @@ Write the message you'd send for each one, in your normal Roman Urdu. Start each
 
 4. To a courier service: You're Arslan. Send the same things as last week to the same city.
 
-5. To a salon: You're a woman and want bridal makeup on the 25th by Sana. Your budget is 30 thousand.
+5. To a salon: You want bridal makeup on the 25th by Sana. Say you're a woman. Your budget is 30 thousand.
 
-6. To a salon: You ask if Sana is free this week. You say nothing else.
+6. To a salon: You want an appointment with Sana this week. You don't say what for, or who it's for.
 
 7. To a courier service: Ask if their office is open on public holidays.
 
@@ -22,7 +22,7 @@ Write the message you'd send for each one, in your normal Roman Urdu. Start each
 
 10. To a courier service: Move a table fan from Flat 27, Block D, Shaheen Park to 137-A, Chaman Colony. It's 6 kilos with the box. Receiver's number: 0315 0000380.
 
-11. To a salon: You're a man and want a beard trim today with whoever is free.
+11. To a salon: You want a beard trim today with whoever is free. Say you're a man.
 
 12. To a courier service: You're Rizwan. Send a laptop to Lahore. It has to get there today.
 
@@ -34,7 +34,7 @@ Write the message you'd send for each one, in your normal Roman Urdu. Start each
 
 16. To a clinic: Your father Abdul Rehman is 62 and has knee pain. He has been before and is coming back for a check. Any day this week.
 
-17. To a salon: You're a woman and want threading and upper lip on Tuesday with Rabia.
+17. To a salon: You want threading and upper lip on Tuesday with Rabia. Say you're a woman.
 
 18. To a salon: You lost an earring and think you dropped it at the salon yesterday. Ask if they found it.
 

@@ -14,7 +14,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from cards import ROOT, Card, load_cards
+from cards import ROOT, Card, has_real_number, load_cards
 from schema import clean_text, find_schema, label_problems
 from score import score_margin, score_message
 
@@ -51,13 +51,16 @@ def read_labels(
         raise ValueError(f"{path}: this file is damaged. Download it again") from error
     if not isinstance(file.get("messages"), list):
         raise ValueError(f"{path}: not a finished pack. Use the file from 'Download finished pack'")
-    if not re.fullmatch(r"w\d+", str(file.get("writer"))):
+    if not re.fullmatch(r"w[1-9]\d*", str(file.get("writer"))):
         raise ValueError(f"{path}: the writer must be a code such as w3, never a name")
     if file.get("labeller") != labeller:
         raise ValueError(f"{path}: this is the {file.get('labeller')} labeller's file")
     expected = [card for card in cards if card.pack == file.get("pack")]
     if not expected:
         raise ValueError(f"{path}: there is no pack {file.get('pack')}")
+    name = _file_name(file["pack"], labeller)
+    if path.name != name:
+        raise ValueError(f"{path}: this file holds pack {file['pack']}, so its name must be {name}")
 
     messages = {message["id"]: message for message in file["messages"]}
     if list(messages) != [card.id for card in expected]:
@@ -78,8 +81,8 @@ def read_labels(
             problems.append("there is no answer")
         if not message.strip():
             problems.append("the message is empty")
-        if _has_real_phone_number(message):
-            problems.append("this looks like a real phone number")
+        if has_real_number(message):
+            problems.append("this looks like a real phone number or ID number")
         if problems:
             raise ValueError(f"{path}: {card.id}: {'; '.join(problems)}")
         rows.append({
@@ -90,12 +93,23 @@ def read_labels(
     return rows
 
 
-def _has_real_phone_number(message: str) -> bool:
-    """Every number on our cards contains 0000. We accept 000, in case of a typo."""
-    mobile = r"(?:\+?92|0)[\s-]*3(?:[\s-]*\d){9}"
-    any_long_number = r"\d(?:[\s-]*\d){9,}"
-    found = re.findall(mobile, message) or re.findall(any_long_number, message)
-    return any("000" not in re.sub(r"\D", "", number) for number in found)
+def _file_name(pack: int, labeller: str) -> str:
+    return f"pack-{pack:02}{'-second' if labeller == 'second' else ''}.json"
+
+
+def label_files(folder: Path, cards: list[Card], labeller: str = "first") -> dict[int, Path]:
+    """Find the label file of each finished pack.
+
+    A browser names a second download "pack-07 (1).json". Ignoring that file
+    could mean using the old labels after a correction, so we stop instead.
+    """
+    files = {_file_name(pack, labeller): pack for pack in sorted({card.pack for card in cards})}
+    found = {path.name: path for path in folder.glob("*.json")}
+    for name in sorted(found):
+        if name not in files:
+            raise ValueError(f"{found[name]}: unexpected file. Keep only the newest file for each "
+                             f"pack, with a name like {_file_name(7, labeller)}")
+    return {pack: found[name] for name, pack in files.items() if name in found}
 
 
 def _refuse_repeats(rows: list[dict]) -> None:
@@ -146,14 +160,13 @@ def build(root: Path) -> dict[str, int]:
     cards = load_cards(root / "data" / "cards.csv")
     rows: list[dict] = []
     packs_by_writer: Counter[str] = Counter()
+    files = label_files(root / "data" / "labels", cards)
     for pack in sorted({card.pack for card in cards}):
-        path = root / "data" / "labels" / f"pack-{pack:02}.json"
-        optional = all(card.set == "a" for card in cards if card.pack == pack)
-        if optional and not path.exists():
-            continue  # if we run short of writers, Test A is the one that shrinks
-        if not path.exists():
-            raise ValueError(f"pack {pack} isn't labelled yet: {path} is missing")
-        pack_rows = read_labels(path, cards, root / "schemas")
+        if pack not in files:
+            if all(card.set == "a" for card in cards if card.pack == pack):
+                continue  # if we run short of writers, Test A is the one that shrinks
+            raise ValueError(f"pack {pack} isn't labelled yet: {_file_name(pack, 'first')} is missing")
+        pack_rows = read_labels(files[pack], cards, root / "schemas")
         packs_by_writer[pack_rows[0]["writer"]] += 1
         rows += pack_rows
 
@@ -174,6 +187,9 @@ def build(root: Path) -> dict[str, int]:
 
 def lock(root: Path) -> None:
     """Build the test sets and save a fingerprint of everything that defines them."""
+    _refuse_if_locked(root)
+    if not (root / "results" / "agreement.json").exists():
+        raise ValueError("measure agreement first. It can't be measured fairly after corrections")
     build(root)
     files = [root / "data" / OUTPUTS[name] for name in FINAL_TESTS]
     rows = [json.loads(line) for file in files
@@ -213,12 +229,11 @@ def _refuse_if_locked(root: Path) -> None:
 
 def _check() -> None:
     cards = load_cards(ROOT / "data" / "cards.csv")
-    paths = sorted((ROOT / "data" / "labels").glob("*.json"))
-    if not paths:
+    files = label_files(ROOT / "data" / "labels", cards)
+    if not files:
         raise ValueError(f"there are no label files in {ROOT / 'data' / 'labels'}")
-    for path in paths:
+    for pack, path in files.items():
         rows = read_labels(path, cards, ROOT / "schemas")
-        pack = next(card.pack for card in cards if card.id == rows[0]["id"])
         print(f"Pack {pack}: {len(rows)} messages are fine")
 
 
@@ -228,11 +243,13 @@ def _agreement() -> None:
         raise ValueError(f"agreement is already saved in {saved}. It must be measured before "
                          "you correct any labels, so it can't be measured again")
     cards = load_cards(ROOT / "data" / "cards.csv")
+    first_files = label_files(ROOT / "data" / "labels", cards)
     first, second = [], []
-    for path in sorted((ROOT / "data" / "second_labels").glob("*.json")):
+    for pack, path in label_files(ROOT / "data" / "second_labels", cards, "second").items():
+        if pack not in first_files:
+            raise ValueError(f"the first labeller hasn't finished pack {pack}")
         second += read_labels(path, cards, ROOT / "schemas", labeller="second")
-        first_path = ROOT / "data" / "labels" / path.name.replace("-second", "")
-        first += read_labels(first_path, cards, ROOT / "schemas")
+        first += read_labels(first_files[pack], cards, ROOT / "schemas")
     if len(second) < MIN_SECOND_LABELS:
         raise ValueError(f"the second person has labelled {len(second)} messages. "
                          f"We need at least {MIN_SECOND_LABELS}")
@@ -253,7 +270,7 @@ def _build() -> None:
 
 def _lock() -> None:
     lock(ROOT)
-    print("Locked. Commit data/ and results/ to Git now, before any training.")
+    print("Locked. Put the files on GitHub now, before any training. README.md has the commands.")
 
 
 def main(argv: list[str] | None = None) -> None:

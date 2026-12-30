@@ -24,7 +24,7 @@ Write the message you'd send for each one, in your normal Roman Urdu. Start each
 
 11. To a home repair service: You want your carpets washed. You're in Shaheen Park. You don't mention any day.
 
-12. To a home repair service: You want solar panels cleaned. You're in Chaman Colony. You say to come whenever.
+12. To a home repair service: You want solar panels cleaned. You're in Chaman Colony. You forget to say which day.
 
 13. To a home repair service: Thank them for the good work they did last week. You don't need anything now.
 

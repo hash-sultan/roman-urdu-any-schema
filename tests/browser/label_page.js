@@ -29,6 +29,18 @@ async function open(page, file) {
   await page.waitForSelector("#work"); // reading the file takes a moment
 }
 
+async function begin(page, text) {
+  await start(page, text);
+  await page.click("#confirm");
+  await page.waitForSelector("#work"); // so does looking for saved work
+}
+
+async function finish(page, number) {
+  await page.click(`#messages button:nth-of-type(${number})`);
+  await page.check("text=No, it isn't a request");
+  await page.click("#done");
+}
+
 async function download(page, button) {
   const [file] = await Promise.all([page.waitForEvent("download"), page.click(button)]);
   return { name: file.suggestedFilename(), path: await file.path() };
@@ -46,17 +58,37 @@ const checks = {
     assert.match(await page.textContent("#start-error"), /\b9\b/);
   },
 
+  async "too many messages are refused"(page) {
+    await start(page, reply() + "\n21. aur haan");
+    assert.equal(await page.textContent("#start-error"), "Found 21 messages, not 20.");
+  },
+
+  async "a real phone number is refused before any labelling"(page) {
+    for (const number of ["0321 4567890", "(0321) 4567890", "0300 0000417 ya 042 35761234"]) {
+      await start(page, reply().replace("message 6", number));
+      assert.match(await page.textContent("#start-error"), /Message 6 .*phone/, number);
+    }
+  },
+
+  async "the preview shows who each message was sent to"(page) {
+    await start(page, reply());
+    assert.match(await page.textContent("#preview h2"), /pack 1\b/);
+    assert.match(await page.locator("#preview li").first().textContent(), /home repair service/);
+  },
+
   async "a writer's name is refused in place of a code"(page) {
     await start(page, reply());
     await page.click("#back-to-edit");
-    await page.fill("#writer", "Ali");
-    await page.click("#split");
-    assert.match(await page.textContent("#start-error"), /w3/);
+    for (const wrong of ["Ali", "w03"]) {
+      await page.fill("#writer", wrong);
+      await page.click("#split");
+      assert.match(await page.textContent("#start-error"), /w3/, wrong);
+    }
   },
 
   async "a reply splits into 20, and extra lines stay with their message"(page) {
     await start(page, "yeh lo\n" + reply());
-    const messages = await page.locator("#preview li").allTextContents();
+    const messages = await page.locator("#preview li .text").allTextContents();
     assert.equal(messages.length, 20);
     assert.equal(messages[0], "AC se pani tapak raha hai\nHouse 5 Noor Block, 0300 0000417, 1.5 ghantay mein aa jayein");
     assert.equal(messages[19], "salam bhai, message 20");
@@ -66,7 +98,7 @@ const checks = {
     const copied = reply().split("\n").map((line) =>
       /^\d+\. /.test(line) ? `[10:15 pm, 30/12/2026] Ali Khan: ${line}` : line).join("\n");
     await start(page, copied);
-    const messages = await page.locator("#preview li").allTextContents();
+    const messages = await page.locator("#preview li .text").allTextContents();
     assert.equal(messages.length, 20);
     assert.ok(!messages.join().includes("Ali Khan"));
   },
@@ -77,7 +109,7 @@ const checks = {
     if (shots) await page.screenshot({ path: `${shots}/label.png`, fullPage: true });
 
     // Message 1 is for home_services_1.
-    await page.check("text=Yes, they want something");
+    await page.check("text=Yes, it's what this form is for");
     await page.fill("[data-field=problem]", "AC se pani girta");
     assert.match(await page.textContent("[data-warning=problem]"), /not in the message/);
     await page.click("#done");
@@ -93,6 +125,10 @@ const checks = {
     // "Saved" must be true the moment it appears, so reload straight away.
     await page.waitForSelector("text=Saved in this browser.");
     await page.reload();
+    await page.waitForSelector("text=Continue pack 1 as first labeller (0 of 20 done)");
+    assert.equal(await page.isVisible("#work"), false, "answers stay hidden until someone continues");
+    await page.click("#resume");
+    await page.waitForSelector("#work");
     assert.equal(await page.inputValue("[data-field=problem]"), "AC se pani tapak raha hai", "after a reload");
     assert.equal(await page.inputValue("[data-field=phone]"), "0300 0000417");
     assert.equal(await page.inputValue("[data-field=service]"), "AC technician");
@@ -105,11 +141,7 @@ const checks = {
     await open(page, backup.path);
     assert.equal(await page.locator(".done").count(), 1);
 
-    for (let n = 2; n <= 20; n++) {
-      await page.click(`#messages button:nth-of-type(${n})`);
-      await page.check("text=No, it isn't a request");
-      await page.click("#done");
-    }
+    for (let n = 2; n <= 20; n++) await finish(page, n);
     assert.equal(await page.isDisabled("#download"), false);
     const saved = await download(page, "#download");
     assert.equal(saved.name, "pack-01.json");
@@ -140,7 +172,7 @@ const checks = {
       .replace(/^1\. .*\n.*$/m, "1. 2 zinger burger aur pepsi bhej dein")
       .replace(/^2\. .*$/m, "2. phone theek karna hai, budget 5 ya 6 hazar"));
     await page.click("#confirm");
-    await page.check("text=Yes, they want something");
+    await page.check("text=Yes, it's what this form is for");
     await page.click("text=Add an item");
     await page.fill("[data-field='items.0.item']", "zinger burger");
     await page.fill("[data-field='items.0.quantity']", "two");
@@ -152,7 +184,7 @@ const checks = {
     if (shots) await page.screenshot({ path: `${shots}/list.png`, fullPage: true });
     await page.click("#done");
 
-    await page.check("text=Yes, they want something");
+    await page.check("text=Yes, it's what this form is for");
     await page.fill("[data-field=budget]", "5,000");
     await page.click("#add-answer");
     await page.locator("[data-field=budget]").nth(1).fill("6000");
@@ -177,15 +209,50 @@ const checks = {
     await page.waitForSelector("#setup");
   },
 
+  async "opening an older file asks before replacing newer work"(page) {
+    await begin(page, reply());
+    await finish(page, 1);
+    const backup = await download(page, "#backup");
+    await finish(page, 2);
+    await finish(page, 3);
+    await page.waitForSelector("text=Saved in this browser.");
+    await page.click("#to-start");
+
+    page.answer = "dismiss";
+    await page.setInputFiles("#open", backup.path);
+    await page.waitForFunction(() => document.querySelector("#open").value === "");
+    assert.match(page.asked.at(-1), /3 of 20 done.*1 of 20 done/s);
+    assert.equal(await page.isVisible("#work"), false);
+    await page.click("#resume");
+    await page.waitForSelector("#work");
+    assert.equal(await page.locator(".done").count(), 3);
+  },
+
+  async "an older tab can't overwrite newer work"(page) {
+    await begin(page, reply());
+    await finish(page, 1);
+    await page.waitForSelector("text=Saved in this browser.");
+    const newer = await page.context().newPage();
+    await newer.goto(PAGE);
+    await newer.click("#resume");
+    await newer.waitForSelector("#work");
+    await finish(newer, 2);
+    await newer.waitForSelector("text=Saved in this browser.");
+
+    await finish(page, 3);
+    await page.waitForSelector("text=open in another tab");
+    await newer.reload();
+    await newer.waitForSelector("text=Continue pack 1 as first labeller (2 of 20 done)");
+  },
+
   async "the second labeller never sees the first one's answers"(page) {
-    await start(page, reply());
-    await page.click("#confirm");
-    await page.check("text=Yes, they want something");
+    await begin(page, reply());
+    await page.check("text=Yes, it's what this form is for");
     await page.fill("[data-field=phone]", "0300 0000417");
     await page.click("#to-start");
     await page.check("text=Second labeller");
-    await start(page, reply());
-    await page.click("#confirm");
+    assert.equal(await page.isVisible("#resume"), false, "the first person's work isn't offered");
+    await begin(page, reply());
     assert.equal(await page.isVisible("[data-field=phone]"), false);
     assert.equal(await page.evaluate(() => exportFile().labeller), "second");
   },
@@ -197,7 +264,9 @@ async function run(browser, name, check) {
     const page = await (await browser.newContext({ viewport: { width: 1100, height: 800 } })).newPage();
     page.setDefaultTimeout(10000);
     page.on("pageerror", (error) => errors.push(error.message));
-    page.on("dialog", (dialog) => dialog.accept());
+    page.answer = "accept";
+    page.asked = [];
+    page.on("dialog", (dialog) => { page.asked.push(dialog.message()); dialog[page.answer](); });
     await page.goto(PAGE);
     return page;
   };

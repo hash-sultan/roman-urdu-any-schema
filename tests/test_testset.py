@@ -1,6 +1,8 @@
 import copy
 import json
+import re
 import shutil
+import subprocess
 
 import pytest
 
@@ -15,6 +17,8 @@ PACK_CARDS = [
     Card(id=f"a-{n:03}", set="a", pack=1, schema="repair", kind="complete", situation=f"Card {n}")
     for n in range(1, 21)
 ]
+
+OTHER_PACK = [Card(id="b-001", set="b", pack=2, schema="repair", kind="complete", situation="x")]
 
 
 def save_json(path, value):
@@ -73,6 +77,8 @@ def test_a_good_label_file_becomes_test_rows(tmp_path):
     "0332-000-0236",
     "0332 000236",                                           # typed one zero too few
     "order 15000 ka tha, 2 ya 3 din pehle",
+    "25/12/2026 10:30 baje, 1500 rupay",
+    "0300 0000417 ya 0345 0000622",
 ])
 def test_invented_numbers_are_allowed(tmp_path, message):
     assert len(read_labels(pack(tmp_path, message=message), PACK_CARDS, SCHEMAS)) == 20
@@ -81,12 +87,21 @@ def test_invented_numbers_are_allowed(tmp_path, message):
 @pytest.mark.parametrize("change, named", [
     ({"drop_last": True}, "a-020"),                          # half labelled
     ({"pack": 99}, "99"),                                    # no such pack
+    ({"pack": 2}, "pack 2.*pack-02.json"),                   # file name and contents disagree
     ({"writer": "Ali"}, "writer"),                           # a name, not a code
+    ({"writer": "w03"}, "writer"),                           # w3 written a second way
     ({"labeller": "second"}, "second"),                      # the other person's file
     ({"message": "mera number 0321 4567890 hai"}, "a-001.*phone number"),
     ({"message": "mera number +92 321 4567890"}, "a-001.*phone number"),
     ({"message": "0321-4567890"}, "a-001.*phone number"),
     ({"message": "0300 0000417 ya 0321 4567890"}, "a-001.*phone number"),
+    ({"message": "0321.4567890"}, "a-001.*phone number"),
+    ({"message": "(0321) 4567890"}, "a-001.*phone number"),
+    ({"message": "0321/4567890"}, "a-001.*phone number"),
+    ({"message": "+92 (321) 4567890"}, "a-001.*phone number"),
+    ({"message": "+44 7911 123456"}, "a-001.*phone number"),
+    ({"message": "0300 0000417 ya ghar ka 042 35761234"}, "a-001.*phone number"),
+    ({"message": "0300 0000417, CNIC 35202-1234567-1"}, "a-001.*phone number"),
     ({"message": " "}, "a-001.*empty"),
     ({"device": "laptop"}, "a-001.*laptop"),                 # not in the message
     ({"repeat_message": True}, "a-002.*a-001"),              # same request twice
@@ -95,7 +110,7 @@ def test_invented_numbers_are_allowed(tmp_path, message):
 ])
 def test_bad_label_files_are_refused(tmp_path, change, named):
     with pytest.raises(ValueError, match=named):
-        read_labels(pack(tmp_path, **change), PACK_CARDS, SCHEMAS)
+        read_labels(pack(tmp_path, **change), PACK_CARDS + OTHER_PACK, SCHEMAS)
 
 
 def test_a_backup_is_refused_with_a_reason(tmp_path):
@@ -152,13 +167,15 @@ def label_file(number, writer="w1", labeller="first"):
     ]}
 
 
-def project(folder, packs=range(1, 19), writers=6):
+def project(folder, packs=range(1, 19), writers=6, compared=True):
     shutil.copytree(ROOT / "schemas", folder / "schemas")
     (folder / "data").mkdir()
     shutil.copy(ROOT / "data" / "cards.csv", folder / "data")
     for number in packs:
         save_json(folder / "data" / "labels" / f"pack-{number:02}.json",
                   label_file(number, writer=f"w{number % writers + 1}"))
+    if compared:
+        save_json(folder / "results" / "agreement.json", {"count": 60})
     return folder
 
 
@@ -233,8 +250,44 @@ def test_locking_needs_five_writers_of_the_final_tests(tmp_path):
     assert not (folder / "data" / "fingerprints.json").exists()
 
 
+def test_locking_needs_the_agreement_first(tmp_path):
+    folder = project(tmp_path, compared=False)
+    with pytest.raises(ValueError, match="agreement"):
+        lock(folder)
+    assert not (folder / "data" / "fingerprints.json").exists()
+
+
+@pytest.mark.parametrize("name", ["pack-07 (1).json", "pack-07-backup.json", "pack-7.json"])
+def test_a_second_copy_of_a_pack_is_refused(tmp_path, monkeypatch, name):
+    folder = project(tmp_path)                               # a corrected copy must not be ignored
+    save_json(folder / "data" / "labels" / name, label_file(7))
+    monkeypatch.setattr(testset, "ROOT", folder)
+    for command in ("check", "build", "lock"):
+        with pytest.raises(SystemExit, match=re.escape(name)):
+            testset.main([command])
+
+
+def test_final_tests_stay_off_github_until_locked():
+    if not (ROOT / ".git").exists():
+        pytest.skip("not a Git checkout")
+
+    def git(*command):
+        return subprocess.run(["git", *command], cwd=ROOT, capture_output=True, text=True).stdout.split()
+
+    private = ["data/labels/pack-04.json", "data/labels/pack-18.json", "pack-07 (1).json",
+               "data/second_labels/pack-06-second.json",
+               "data/test_a.jsonl", "data/test_b.jsonl", "data/test_c.jsonl"]
+    for path in private:
+        assert git("check-ignore", "--no-index", path), path
+    assert not git("check-ignore", "--no-index", "data/labels/pack-01.json", "data/dev.jsonl",
+                   "data/fingerprints.json", "results/agreement.json")
+    if not (ROOT / "data" / "fingerprints.json").exists():
+        assert git("ls-files", "data/labels/pack-0[4-9]*", "data/labels/pack-1*",
+                   "data/second_labels", "data/test_*") == []
+
+
 def test_agreement_command_saves_once(tmp_path, monkeypatch, capsys):
-    folder = project(tmp_path)
+    folder = project(tmp_path, compared=False)
     monkeypatch.setattr(testset, "ROOT", folder)
     second = folder / "data" / "second_labels"
     for number in (6, 11):

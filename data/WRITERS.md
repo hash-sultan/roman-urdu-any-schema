@@ -5,7 +5,7 @@ How to use this page:
 1. Send the permission text, in whichever language the person prefers.
 2. Wait for "I agree". Keep that reply somewhere private, never in this repository.
 3. Send the instructions, then one pack from the `packs/` folder.
-4. Nobody writes more than three packs. The project owner writes packs 1 to 3 only.
+4. Nobody writes more than three packs. The project owner may only write from packs 1 to 3.
 
 ## Permission (English)
 

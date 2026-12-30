@@ -1,3 +1,12 @@
+# The final test messages stay off GitHub until the tests are locked.
+# README.md says how to add them then.
+pack-*.json
+!data/labels/pack-01.json
+!data/labels/pack-02.json
+!data/labels/pack-03.json
+data/second_labels/
+data/test_*.jsonl
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]

@@ -30,9 +30,9 @@ Write the message you'd send for each one, in your normal Roman Urdu. Start each
 
 14. To a salon: You're Komal. You want a hair treatment on Saturday or Sunday at 3.
 
-15. To a salon: You're a woman and want something done for a party on Friday. You don't say what.
+15. To a salon: You want something done for a party on Friday. Say you're a woman. You don't say what.
 
-16. To a clinic: You want an appointment with Dr Lubna for your son, then decide it's your daughter who should go first. Tomorrow at 6. 0338 0000492.
+16. To a clinic: You want an appointment with Dr Lubna for your son, then change your mind: it's for your daughter instead. Tomorrow at 6. 0338 0000492.
 
 17. To a clinic: Your grandmother wants to see Dr Iqbal the day after tomorrow. 0341 0000846.
 

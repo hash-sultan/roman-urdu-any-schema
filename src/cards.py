@@ -8,6 +8,7 @@ writer's own.
 """
 
 import csv
+import re
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -33,6 +34,17 @@ BUSINESSES = {
     "tailoring": "a tailor",
 }
 
+# Phone and ID numbers. The labelling page uses this same pattern, so it's
+# written in a way that Python and JavaScript both read the same.
+_GAP = r"[\s./()-]*"
+LONG_NUMBER = "|".join([
+    # A Pakistani number: 0321 4567890, (0321) 4567890, +92 321 4567890, 042 35761234
+    rf"(?<![0-9])(?:(?:\+|00)?92{_GAP}0?|0){_GAP}[1-9](?:{_GAP}[0-9]){{8,9}}",
+    # Any other country: +44 7911 123456
+    rf"\+[0-9](?:{_GAP}[0-9]){{8,13}}",
+    # Any other long number, such as an ID card: 35202-1234567-1
+    r"[0-9](?:-?[0-9]){9,}",
+])
 
 @dataclass
 class Card:
@@ -42,6 +54,12 @@ class Card:
     schema: str     # which field list we label it with
     kind: str       # what the card is meant to test
     situation: str  # the only part the writer sees
+
+
+def has_real_number(message: str) -> bool:
+    """Every number on our cards contains 0000. We accept 000, in case of a typo."""
+    return any("000" not in re.sub("[^0-9]", "", match.group())
+               for match in re.finditer(LONG_NUMBER, message))
 
 
 def load_cards(path: Path) -> list[Card]:

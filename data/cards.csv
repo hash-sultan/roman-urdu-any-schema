@@ -50,7 +50,7 @@ dev-048,dev,3,home_services_2,complete,You want a false ceiling in the drawing r
 dev-049,dev,3,home_services_2,complete,You need a new water pump installed. You're in Bahar Colony. Tomorrow morning. Your budget is 5 or 6 thousand for the labour.
 dev-050,dev,3,home_services_2,complete,You want a UPS connected to your house wiring. You're in Noor Block. Saturday or Sunday. Your budget is 4 thousand.
 dev-051,dev,3,home_services_2,missing_details,You want your carpets washed. You're in Shaheen Park. You don't mention any day.
-dev-052,dev,3,home_services_2,missing_details,You want solar panels cleaned. You're in Chaman Colony. You say to come whenever.
+dev-052,dev,3,home_services_2,missing_details,You want solar panels cleaned. You're in Chaman Colony. You forget to say which day.
 dev-053,dev,3,home_services_2,unrelated,Thank them for the good work they did last week. You don't need anything now.
 dev-054,dev,3,home_services_2,complete,Your bathroom needs new tiles. You're in Chaman Colony. Start next Monday. Your budget is around 60 to 70 thousand.
 dev-055,dev,3,home_services_2,complete,You need four chairs repaired. You're in Rehmat Nagar. Friday evening.
@@ -61,16 +61,16 @@ dev-059,dev,3,home_services_2,missing_details,You say you have some small jobs a
 dev-060,dev,3,home_services_2,complete,Your roof tank needs cleaning. You're in Shaheen Park. You'd like it done on Friday. It isn't urgent.
 b-001,b,4,courier_1,complete,"Send flowers from the shop near Noor Block gate to House 157, Street 5, Chaman Colony. The receiver's number is 0310 0000461. They're a surprise."
 b-002,b,4,clinic_1,complete,Book your uncle with Dr Tahir on Friday before prayers. 0330 0000662.
-b-003,b,4,salon_2,complete,You're a woman and want your hair rebonded next Wednesday. Your budget is 10 to 12 thousand.
+b-003,b,4,salon_2,complete,You want your hair rebonded next Wednesday. Say you're a woman. Your budget is 10 to 12 thousand.
 b-004,b,4,salon_2,missing_details,You want a haircut tomorrow. You don't say who it's for.
 b-005,b,4,clinic_1,missing_details,You ask if you can get an appointment with Dr Lubna. You say nothing else.
 b-006,b,4,courier_1,complete,"Your sister forgot her passport. Take it from House 142, Street 19, Noor Block to the airport. Her number is 0316 0000269."
 b-007,b,4,clinic_2,complete,Your daughter Zoya is 6 and has had a fever and cough since last night. You want to come tomorrow. It's her first visit.
 b-008,b,4,courier_1,complete,"Send three school bags from 66-C, Gulmohar Town to the school in Chaman Colony. The office number there is 0312 0000311. Two and a half kilos in total."
 b-009,b,4,clinic_1,complete,You need Dr Farzana for your mother tonight around 8. 0302 0000919.
-b-010,b,4,salon_2,complete,You're a woman and want party makeup tonight. You want them to come to your house.
+b-010,b,4,salon_2,complete,You want party makeup tonight. Say you're a woman. You want them to come to your house.
 b-011,b,4,clinic_2,complete,"Your wife Anum, 30, has a sore throat and a blocked nose."
-b-012,b,4,salon_2,complete,You're a woman and want your nails done tomorrow. You'll come to the salon.
+b-012,b,4,salon_2,complete,You want your nails done tomorrow. Say you're a woman. You'll come to the salon.
 b-013,b,4,clinic_2,complete,"You're Nimra, 27. You have a bad headache and feel dizzy. First visit."
 b-014,b,4,salon_1,complete,"You're Yasir. You want a haircut today as soon as they have space, around 7."
 b-015,b,4,clinic_1,unrelated,Thank the doctor because your father has recovered.
@@ -88,7 +88,7 @@ b-021,b,5,salon_1,complete,You're Hira. You and your two sisters want party make
 b-022,b,5,courier_2,complete,"You're Faiza. Send a box of mangoes to Abbottabad overnight, before they spoil."
 b-023,b,5,courier_2,complete,"You're Khadija. Send a parcel of baby clothes, seven pieces, to Mardan."
 b-024,b,5,clinic_1,complete,Your wife's follow-up with Dr Rabia is due on the 15th. Book it. 0314 0000717.
-b-025,b,5,clinic_2,complete,"You're Rubina, 45, coming back about your sugar test. Thursday suits you."
+b-025,b,5,clinic_2,complete,"You're Rubina, 45. Your sugar is high again, so you're coming back about it. Thursday suits you."
 b-026,b,5,clinic_2,missing_details,"Your aunt Khalida is around 50 to 55, you aren't sure. Her feet are swelling."
 c-006,c,5,ledger_1,unrelated,You type your own salary worries into the app by mistake. Mention 20 thousand rupees of rent.
 c-007,c,5,clothing_1,changed_mind,"You ask for a red shirt in medium, then change it to black in large. House 239, Street 10, Rehmat Nagar. 0308 0000192."
@@ -103,19 +103,19 @@ c-011,c,6,tailoring_1,missing_details,You say the tailor already has your measur
 c-012,c,6,ledger_1,changed_mind,"Record that Aslam took 1200 on credit. Then correct yourself: it was 1500, and it was Akram, not Aslam."
 c-013,c,6,grocery_1,missing_details,"You ask for vegetables for a dinner for eight people. You don't name any vegetables. Flat 32, Block D, Chaman Colony."
 b-031,b,6,courier_2,missing_details,You're Arslan. Send the same things as last week to the same city.
-b-032,b,6,salon_2,complete,You're a woman and want bridal makeup on the 25th by Sana. Your budget is 30 thousand.
-b-033,b,6,salon_2,missing_details,You ask if Sana is free this week. You say nothing else.
+b-032,b,6,salon_2,complete,You want bridal makeup on the 25th by Sana. Say you're a woman. Your budget is 30 thousand.
+b-033,b,6,salon_2,missing_details,"You want an appointment with Sana this week. You don't say what for, or who it's for."
 b-034,b,6,courier_2,unrelated,Ask if their office is open on public holidays.
 b-035,b,6,clinic_2,missing_details,You want to bring a 7-year-old with an earache tomorrow. You forget the child's name.
 b-036,b,6,clinic_1,complete,You want your father to see Dr Kamal on Monday morning. The contact number is 0329 0000989.
 b-037,b,6,courier_1,complete,"Move a table fan from Flat 27, Block D, Shaheen Park to 137-A, Chaman Colony. It's 6 kilos with the box. Receiver's number: 0315 0000380."
-b-038,b,6,salon_2,complete,You're a man and want a beard trim today with whoever is free.
+b-038,b,6,salon_2,complete,You want a beard trim today with whoever is free. Say you're a man.
 b-039,b,6,courier_2,complete,You're Rizwan. Send a laptop to Lahore. It has to get there today.
 b-040,b,6,salon_1,complete,You're Aqsa. You want your hair straightened on Monday at 12.
 b-041,b,6,salon_1,complete,You're Sadia. You want a facial tomorrow at 11 in the morning.
 b-042,b,6,salon_1,complete,You're Nadia. You want your hair coloured on Tuesday at 2.
 b-043,b,6,clinic_2,complete,Your father Abdul Rehman is 62 and has knee pain. He has been before and is coming back for a check. Any day this week.
-b-044,b,6,salon_2,complete,You're a woman and want threading and upper lip on Tuesday with Rabia.
+b-044,b,6,salon_2,complete,You want threading and upper lip on Tuesday with Rabia. Say you're a woman.
 c-014,c,6,salon_1,unrelated,You lost an earring and think you dropped it at the salon yesterday. Ask if they found it.
 c-015,c,6,courier_2,unrelated,Tell them that you saw their van stuck in traffic in Lahore and it made you laugh.
 b-045,b,6,salon_2,unrelated,Ask if they offer beautician courses.
@@ -163,7 +163,7 @@ b-081,b,9,clinic_1,complete,You need an appointment for yourself with Dr Farzana
 b-082,b,9,courier_2,unrelated,You want them to become a client of your packaging company.
 b-083,b,9,clinic_2,missing_details,Your son has a fever and is coughing a lot. You're worried and forget to give his name and age.
 b-084,b,9,salon_1,complete,You're Waleed. You want a shave tomorrow morning before 9.
-b-085,b,9,salon_2,complete,You're a woman and want a facial at home on Sunday. You can spend 3 thousand.
+b-085,b,9,salon_2,complete,You want a facial at home on Sunday. Say you're a woman. You can spend 3 thousand.
 c-021,c,9,courier_1,unrelated,A parcel meant for your neighbour came to your house. Ask what they want done about it.
 c-022,c,9,grocery_1,unrelated,Complain that the prices of onions and tomatoes are too high these days. You don't want to buy anything.
 b-086,b,9,clinic_2,unrelated,You're forwarding a home remedy for coughs that you got in a family group.
@@ -171,13 +171,13 @@ b-087,b,9,courier_1,unrelated,You're a rider looking for a job and ask how to jo
 c-023,c,9,courier_2,typos,You're Beenish. Send two suits to Peshawar and collect 5 thousand. Type fast with one thumb and don't correct anything.
 b-088,b,9,clinic_1,missing_details,You want Dr Asim for yourself this evening. You don't give your name. 0311 0000820.
 c-024,c,9,food_order_1,changed_mind,"You start to order two zinger burgers, then change it to three. You also remove the fries you asked for. 152-B, Bahar Colony. 0305 0000307."
-b-089,b,9,salon_2,complete,You're a man and want a haircut and shave tomorrow with Imran.
+b-089,b,9,salon_2,complete,You want a haircut and shave tomorrow with Imran. Say you're a man.
 b-090,b,9,salon_1,complete,"You're Taha. A group of five friends want haircuts before Eid, on the last fast at 10 at night."
 b-091,b,9,clinic_1,complete,You're Fahad. You want the first slot with Dr Iqbal tomorrow morning. 0348 0000306.
-b-092,b,9,salon_2,missing_details,You're a man and want a haircut at home. You forget to say which day.
+b-092,b,9,salon_2,missing_details,You want a haircut at home. Say you're a man. You forget to say which day.
 b-093,b,9,courier_2,complete,You're Glow Cosmetics. Send three face creams and two lipsticks to Peshawar. Collect two and a half thousand on delivery.
 b-094,b,9,courier_2,missing_details,Send three kurtas to Lahore overnight. You forget to give your name.
-c-025,c,9,salon_2,typos,You're a woman and want your hair dyed tomorrow. Your budget is 6 thousand. Type fast with one thumb and don't correct anything.
+c-025,c,9,salon_2,typos,You want your hair dyed tomorrow. Say you're a woman. Your budget is 6 thousand. Type fast with one thumb and don't correct anything.
 c-026,c,9,clinic_1,typos,You want Dr Tahir for your father on Thursday morning. 0322 0000130. Type fast with one thumb and don't correct anything.
 c-027,c,10,clothing_1,missing_details,"You ask if the suit from their latest post is still available and say to reserve it for you. You give no size, address or number."
 b-095,b,10,salon_2,complete,You want your husband's hair coloured on Saturday. Up to 2500.
@@ -206,7 +206,7 @@ b-110,b,11,clinic_1,complete,You want Dr Lubna to see your baby daughter this ev
 b-111,b,11,clinic_1,complete,Your friend Daniyal is new in the city. Book him with Dr Asim tomorrow. 0315 0000929.
 b-112,b,11,salon_1,complete,You're Mahnoor. Four people need mehndi on Thursday evening at 7.
 c-035,c,11,food_order_1,missing_details,"You order for a party: biryani, kebabs and drinks. You don't say how much of anything, and you say you'll send the address later. 0333 0000240."
-b-113,b,11,salon_2,complete,You're a man and want a hair patch fitted on the 10th. You have twenty thousand.
+b-113,b,11,salon_2,complete,You want a hair patch fitted on the 10th. Say you're a man. You have twenty thousand.
 b-114,b,11,clinic_2,complete,"You're Kashif, 34. Your back has hurt for a week."
 b-115,b,11,courier_2,complete,You're Sana. Send two boxes of sweets to Lahore. They must arrive the same day.
 b-116,b,11,courier_1,missing_details,"Send documents to House 123, Street 4, Rehmat Nagar. The receiver's number is 0345 0000715. You forget to say where to pick them up."
@@ -229,7 +229,7 @@ b-128,b,12,clinic_1,missing_details,"Your father is unwell and you want the same
 b-129,b,12,clinic_2,missing_details,Your father Yousaf has chest congestion. You forget to say how old he is.
 c-040,c,12,ledger_1,missing_details,You say the old account is cleared now. You don't say whose account or how much.
 b-130,b,12,courier_1,unrelated,Complain that their rider was rude yesterday. You don't want to book anything.
-b-131,b,12,salon_2,complete,You're a woman and want highlights on Saturday or Sunday with Mehak.
+b-131,b,12,salon_2,complete,You want highlights on Saturday or Sunday with Mehak. Say you're a woman.
 b-132,b,12,salon_1,complete,You're Iqra. You want a manicure and a pedicure on Wednesday at half past three.
 c-041,c,12,salon_1,typos,You're Junaid. You want a haircut on Saturday at 8 in the evening. Type fast with one thumb and don't correct anything.
 b-133,b,12,salon_2,complete,"Your daughter, a child, needs her hair cut before school starts on Monday."
@@ -253,8 +253,8 @@ b-144,b,13,salon_1,complete,You're Laiba. You want waxing the day after tomorrow
 b-145,b,13,clinic_2,complete,Your cousin Moiz is 16 and has had a stomach ache since he ate outside yesterday.
 b-146,b,13,courier_2,complete,You're Amna. Send two shawls to Skardu by the cheapest service.
 b-147,b,13,salon_1,complete,You're Komal. You want a hair treatment on Saturday or Sunday at 3.
-b-148,b,13,salon_2,missing_details,You're a woman and want something done for a party on Friday. You don't say what.
-c-048,c,13,clinic_1,changed_mind,"You want an appointment with Dr Lubna for your son, then decide it's your daughter who should go first. Tomorrow at 6. 0338 0000492."
+b-148,b,13,salon_2,missing_details,You want something done for a party on Friday. Say you're a woman. You don't say what.
+c-048,c,13,clinic_1,changed_mind,"You want an appointment with Dr Lubna for your son, then change your mind: it's for your daughter instead. Tomorrow at 6. 0338 0000492."
 b-149,b,13,clinic_1,complete,Your grandmother wants to see Dr Iqbal the day after tomorrow. 0341 0000846.
 b-150,b,13,salon_1,missing_details,You're Fiza. You want a haircut on Thursday. You forget to say what time.
 c-049,c,13,grocery_1,missing_details,"You want the same groceries as last month, plus one kilo of ghee. You give no address."

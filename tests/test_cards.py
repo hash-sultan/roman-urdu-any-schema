@@ -4,7 +4,7 @@ from collections import Counter
 
 import pytest
 
-from cards import load_cards, pack_text
+from cards import has_real_number, load_cards, pack_text
 from helpers import ROOT
 
 CARDS = load_cards(ROOT / "data" / "cards.csv")
@@ -106,3 +106,7 @@ def test_good_cards_load(tmp_path):
 def test_bad_cards_are_refused(tmp_path, rows, named):
     with pytest.raises(ValueError, match=named):
         load_cards(save(tmp_path, rows))
+
+
+def test_no_card_has_a_number_that_looks_real():
+    assert not [card.id for card in load_cards(ROOT / "data" / "cards.csv") if has_real_number(card.situation)]

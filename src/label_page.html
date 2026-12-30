@@ -84,8 +84,8 @@
     <div><label for="open">Or open a file you downloaded earlier</label><br><input type="file" id="open" accept=".json"></div>
   </div>
   <div id="preview" class="panel stack" hidden>
-    <h2>Check that these 20 messages are split correctly</h2>
-    <p class="quiet">If anything extra got in, such as "done" or a real name, go back and delete it.</p>
+    <h2></h2>
+    <p class="quiet">Each message should make sense for the business above it. If anything extra got in, such as "done" or a real name, go back and delete it.</p>
     <ol></ol>
     <div class="row"><button id="confirm" class="main">Start labelling</button><button id="back-to-edit">Go back and edit</button></div>
   </div>
@@ -160,11 +160,24 @@ async function read(key) {
   }
 }
 
-async function write(changes) {
+// Each open tab has its own ID. If another tab has saved this pack since we
+// opened it, we don't overwrite its newer work, and give false.
+const thisTab = `${Date.now()}-${Math.random()}`;
+
+async function write(work, takeOver) {
   const transaction = (await database).transaction("work", "readwrite", { durability: "strict" });
-  for (const [key, value] of Object.entries(changes)) transaction.objectStore("work").put(value, key);
+  const store = transaction.objectStore("work");
+  const key = storageKey(work.pack, work.labeller);
+  const existing = store.get(key);
+  let allowed = true;
+  existing.onsuccess = () => {
+    allowed = takeOver || !existing.result || existing.result.savedBy === thisTab;
+    if (!allowed) return;
+    store.put({ ...work, savedBy: thisTab }, key);
+    store.put(key, "last");
+  };
   return new Promise((resolve, reject) => {
-    transaction.oncomplete = resolve;
+    transaction.oncomplete = () => resolve(allowed);
     transaction.onerror = transaction.onabort = () => reject(transaction.error);
   });
 }
@@ -172,17 +185,20 @@ async function write(changes) {
 let latestSave = 0;
 let unsaved = false;
 
-async function save() {
+async function save(takeOver = false) {
   const thisSave = ++latestSave;
-  const key = storageKey(state.pack, state.labeller);
   unsaved = true;
+  $("#saved").className = "";
   $("#saved").textContent = "Saving…";
   try {
-    await write({ [key]: state, last: key });
+    const allowed = await write(state, takeOver);
     if (thisSave !== latestSave) return; // something newer is still being saved
     unsaved = false;
-    $("#saved").textContent = "Saved in this browser.";
+    $("#saved").textContent = allowed ? "Saved in this browser."
+      : "Not saved. This pack is open in another tab, which has the newer work. Close this tab.";
+    $("#saved").className = allowed ? "" : "warning";
   } catch {
+    $("#saved").className = "warning";
     $("#saved").textContent = "This browser can't save your work. Press \"Save a backup\" often.";
   }
 }
@@ -190,6 +206,10 @@ async function save() {
 window.addEventListener("beforeunload", (event) => { if (unsaved) event.preventDefault(); });
 
 // ---------- Splitting the writer's reply ----------
+
+// The same check as has_real_number in cards.py.
+const hasRealNumber = (message) =>
+  (message.match(new RegExp(DATA.long_number, "g")) ?? []).some((number) => !number.replace(/[^0-9]/g, "").includes("000"));
 
 function splitReply(text) {
   const lines = text
@@ -212,9 +232,15 @@ function splitReply(text) {
       messages[messages.length - 1] += "\n" + line.trim();
     }
   }
-  if (messages.length !== 20) throw new Error(`Found ${messages.length} messages, not 20. Message ${messages.length + 1} is missing.`);
+  if (messages.length !== 20) {
+    throw new Error(`Found ${messages.length} messages, not 20.${messages.length < 20 ? ` Message ${messages.length + 1} is missing.` : ""}`);
+  }
   const empty = messages.findIndex((message) => !message.trim());
   if (empty >= 0) throw new Error(`Message ${empty + 1} is empty.`);
+  const real = messages.findIndex(hasRealNumber);
+  if (real >= 0) {
+    throw new Error(`Message ${real + 1} seems to have a real phone or ID number. Change it to the made-up number on the card, which contains 0000.`);
+  }
   return messages.map((message) => message.trim());
 }
 
@@ -349,7 +375,7 @@ function answerForm(answer, number, schema) {
       element("button", { type: "button", onclick: () => { answers.splice(number, 1); changed(); showMessage(); } }, "Remove this answer")));
   }
   form.append(element("fieldset", { class: "row" }, element("legend", {}, "Is this a request?"),
-    option(true, "Yes, they want something"), option(false, "No, it isn't a request")));
+    option(true, "Yes, it's what this form is for"), option(false, "No, it isn't a request")));
   if (answer.is_request) {
     refresh();
     form.append(element("div", { class: "fields" }, ...Object.entries(schema).map(([name, field]) =>
@@ -395,15 +421,30 @@ function showStart() {
   offerResume();
 }
 
+const chosenKey = () => storageKey($("#pack").value, labeller());
+const countDone = (work) => work.messages.filter((message) => message.done).length;
+
+// We never open saved work by ourselves. On a shared computer, that could show
+// the second labeller the first one's answers.
 async function offerResume() {
-  $("#resume").hidden = !(await read(storageKey($("#pack").value, labeller())));
+  const key = chosenKey();
+  const work = await read(key);
+  if (key !== chosenKey()) return; // the choice changed while we were reading
+  $("#resume").hidden = !work;
+  if (work) $("#resume").textContent = `Continue pack ${work.pack} as ${work.labeller} labeller (${countDone(work)} of 20 done)`;
+}
+
+async function mayReplaceSaved(work) {
+  const saved = await read(storageKey(work.pack, work.labeller));
+  return !saved || confirm(`This browser already has work on pack ${work.pack}, with ${countDone(saved)} of 20 done. `
+    + `Replace it with this version, which has ${countDone(work)} of 20 done?`);
 }
 
 function use(newState) {
   state = newState;
   $("#pack").value = state.pack;
   $(`input[name=labeller][value=${state.labeller}]`).checked = true;
-  save();
+  save(true);
   showMessage();
 }
 
@@ -462,13 +503,16 @@ document.querySelectorAll("input[name=labeller]").forEach((input) => input.addEv
 $("#split").addEventListener("click", () => {
   $("#start-error").textContent = "";
   try {
-    if (!/^w\d+$/.test($("#writer").value.trim())) throw new Error("Enter the writer's code, such as w3. Never use a name.");
+    if (!/^w[1-9]\d*$/.test($("#writer").value.trim())) throw new Error("Enter the writer's code, such as w3. Never use a name.");
     split = splitReply($("#reply").value);
   } catch (error) {
     $("#start-error").textContent = error.message;
     return;
   }
-  $("#preview ol").replaceChildren(...split.map((message) => element("li", {}, message)));
+  const pack = $("#pack").value;
+  $("#preview h2").textContent = `Check that this is pack ${pack}, split into the right 20 messages`;
+  $("#preview ol").replaceChildren(...split.map((message, index) => element("li", {},
+    element("div", { class: "hint" }, `To ${DATA.packs[pack][index].business}`), element("span", { class: "text" }, message))));
   $("#setup").hidden = true;
   $("#preview").hidden = false;
 });
@@ -476,22 +520,22 @@ $("#back-to-edit").addEventListener("click", () => { $("#preview").hidden = true
 
 $("#confirm").addEventListener("click", async () => {
   const pack = Number($("#pack").value);
-  if (await read(storageKey(pack, labeller())) &&
-      !confirm("There is saved work on this pack in this browser. Replace it?")) return;
-  use({
+  const work = {
     pack, writer: $("#writer").value.trim(), labeller: labeller(), current: 0,
     messages: DATA.packs[pack].map((card, index) => ({
       id: card.id, message: split[index], done: false, answers: [blankAnswer(DATA.schemas[card.schema])],
     })),
-  });
+  };
+  if (await mayReplaceSaved(work)) use(work);
 });
 
-$("#resume").addEventListener("click", async () => use(await read(storageKey($("#pack").value, labeller()))));
-$("#to-start").addEventListener("click", async () => { await write({ last: "" }).catch(() => {}); showStart(); });
+$("#resume").addEventListener("click", async () => use(await read(chosenKey())));
+$("#to-start").addEventListener("click", showStart);
 
 $("#open").addEventListener("change", async (event) => {
   try {
-    use(importFile(JSON.parse(await event.target.files[0].text())));
+    const work = importFile(JSON.parse(await event.target.files[0].text()));
+    if (await mayReplaceSaved(work)) use(work);
   } catch {
     $("#start-error").textContent = "This file can't be opened. Choose a pack file that this page made.";
   }
@@ -519,12 +563,15 @@ $("#done").addEventListener("click", () => {
 $("#backup").addEventListener("click", () => downloadFile(fileName("-backup"), { backup: state }));
 $("#download").addEventListener("click", () => downloadFile(fileName(""), exportFile()));
 
-// Carry on where we stopped, if there is unfinished work.
+// Choose the pack we worked on last, ready to continue.
 (async () => {
   const last = await read("last");
   const work = last && await read(last);
-  if (work) use(work);
-  else offerResume();
+  if (work) {
+    $("#pack").value = work.pack;
+    $(`input[name=labeller][value=${work.labeller}]`).checked = true;
+  }
+  offerResume();
 })();
 </script>
 </body>

@@ -5,7 +5,7 @@ A small open model that turns Roman Urdu messages into structured data, includin
 - [Stage 1 plan](docs/superpowers/plans/2026-12-30-stage-1-setup-and-scoring.md): how scoring works, and the reason for each choice
 - [Stage 2 plan](docs/superpowers/plans/2026-12-30-stage-2-test-data.md): how the test messages are collected, labelled and locked
 
-**Status:** stage 2 of 7 (test data). The tools are ready and messages are being collected. No model has been trained yet.
+**Status:** stage 2 of 7 (test data). The tools are ready, and the messages still need to be collected. No model has been trained yet.
 
 ## Set up
 
@@ -41,7 +41,7 @@ Add `--compare-to FILE` to compare with another system's outputs, and `--save FI
 2. Open `label.html` in a browser and label each reply, following [data/LABELLING.md](data/LABELLING.md).
 3. Put the downloaded files in `data/labels/`, and the second person's in `data/second_labels/`.
 
-**Don't upload the label files for packs 4 to 18 until the tests are locked.** This repository is public.
+**The messages in packs 4 to 18 stay off GitHub until the tests are locked**, because this repository is public. `.gitignore` tells Git to skip those files.
 
 ```bash
 python src/testset.py check
@@ -59,7 +59,19 @@ Do this before discussing any differences or correcting any labels. It runs only
 python src/testset.py lock
 ```
 
-This builds the test sets and saves their fingerprints. Commit `data/` and `results/` straight afterwards.
+This builds the test sets and saves their fingerprints. Put everything on GitHub straight afterwards. `-f` is needed because Git has been skipping these files:
+
+```bash
+git add -f data results/agreement.json
+```
+
+```bash
+git commit -m "Lock the final tests"
+```
+
+```bash
+git push
+```
 
 ### Fixing a wrong label after locking
 
@@ -81,3 +93,7 @@ python src/label_page.py
 ```
 
 The labelling page has its own check, which needs Node.js and Playwright: `node tests/browser/label_page.js`.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The messages and labels in `data/` are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): anyone can use them if they give credit.
