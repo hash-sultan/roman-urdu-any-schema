@@ -222,8 +222,8 @@ def difference_margin(
 
 def score_files(gold: Path, outputs: Path, schemas: Path) -> dict[str, MessageScore]:
     """Mark a file of outputs. Raises ValueError rather than skip any message."""
-    gold_rows = _read_rows(gold, needs={"schema": str, "message": str, "accepted": list})
-    output_rows = _read_rows(outputs, needs={"output": str})
+    gold_rows = read_rows(gold, needs={"schema": str, "message": str, "accepted": list})
+    output_rows = read_rows(outputs, needs={"output": str})
     if not gold_rows:
         raise ValueError(f"{gold}: there are no messages to score")
 
@@ -252,7 +252,7 @@ def score_files(gold: Path, outputs: Path, schemas: Path) -> dict[str, MessageSc
     return scores
 
 
-def _read_rows(path: Path, needs: dict[str, type]) -> dict[str, dict]:
+def read_rows(path: Path, needs: dict[str, type]) -> dict[str, dict]:
     """Read a file with one JSON object per line, keyed by message ID."""
     rows = {}
     for number, line in enumerate(Path(path).read_text(encoding="utf-8").split("\n"), start=1):
@@ -278,7 +278,7 @@ def build_report(gold: Path, outputs: Path, schemas: Path, compare_to: Path | No
     scores = score_files(gold, outputs, schemas)
 
     by_business: dict[str, list[MessageScore]] = {}
-    for id, row in _read_rows(gold, needs={"schema": str}).items():
+    for id, row in read_rows(gold, needs={"schema": str}).items():
         by_business.setdefault(business_of(row["schema"]), []).append(scores[id])
 
     report = {
@@ -320,13 +320,13 @@ LABELS = {
 def _print_report(report: dict) -> None:
     print("Overall")
     for name, label in LABELS.items():
-        print(f"  {label:<32}{_show(report['overall'][name])}")
+        print(f"  {label:<32}{show(report['overall'][name])}")
 
     print("\nBy business type. Small groups: treat these as hints.")
     for business, summary in report["by_business"].items():
-        print(f"  {business:<32}{_show(summary['exact_match'])}")
+        print(f"  {business:<32}{show(summary['exact_match'])}")
         for field, rate in summary["per_field"].items():
-            print(f"    {field:<30}{_show(rate)}")
+            print(f"    {field:<30}{show(rate)}")
 
     if "difference" in report:
         difference = report["difference"]
@@ -340,7 +340,7 @@ def _print_report(report: dict) -> None:
             print("  The margin excludes zero.")
 
 
-def _show(rate: dict) -> str:
+def show(rate: dict) -> str:
     if rate["rate"] is None:
         return "n/a"
     text = f"{rate['count']}/{rate['total']} ({rate['rate']:.1%})"
