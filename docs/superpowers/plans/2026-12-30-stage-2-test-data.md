@@ -277,6 +277,7 @@ def test_a_pack_hides_what_we_are_testing():
 | Numbers | Use digits: "derh" is 1.5. If the field names a unit, convert to it: "500 gram" in `weight_kg` is 0.5 |
 | A range for a budget, such as "budget 5 ya 6 hazar" | Add two fair answers, 5000 and 6000. A rough budget is still useful, so empty is wrong |
 | A range for any other number, such as "2 ya 3 burger" | Leave it empty. The meaning is clear, but the business needs one exact figure |
+| Two options in a text field, such as "kal ya parson" for a day | Copy the whole phrase, because a text field can hold both |
 | No quantity, such as "burger bhej dein" | Empty. "ek burger" is 1 |
 | Vague words, such as "wohi address" or "mujhe" for a name | Unclear, so leave it empty |
 | A choice that matches no option | Leave it empty |
