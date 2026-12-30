@@ -1,0 +1,4 @@
+{"id": "m1", "output": "{\"status\": \"complete\", \"data\": {\"items\": [{\"item\": \"pepsi\", \"quantity\": 1}, {\"item\": \"zinger burger\", \"quantity\": 2}], \"address\": \"gulshan block 5.\", \"payment\": \"cash\"}, \"missing\": [], \"question\": null}"}
+{"id": "m2", "output": "{\"status\": \"complete\", \"data\": {\"device\": \"Infinix\", \"problem\": \"screen toot gayi\", \"budget\": 5000, \"phone\": \"0300 0000000\"}, \"missing\": [], \"question\": null}"}
+{"id": "m3", "output": "{\"status\": \"needs_info\", \"data\": {\"device\": \"mobile\", \"problem\": \"charge nahi ho raha\", \"budget\": null, \"phone\": \"0300 0000000\"}, \"missing\": [\"budget\"], \"question\": \"Aap ka budget kya hai?\"}"}
+{"id": "m4", "output": "{\"status\": \"not_a_req"}
