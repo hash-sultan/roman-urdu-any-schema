@@ -20,7 +20,7 @@ from pathlib import Path
 
 from cards import ROOT
 from prompt import build_messages, load_examples, prompt_id
-from schema import answer_json_schema, find_schema
+from schema import QUESTION_LETTERS, answer_json_schema, find_schema
 from score import read_rows
 
 
@@ -140,7 +140,7 @@ def run(
         "instructions": prompt_id([], root / "schemas"),
         "prompt": prompt_id(examples, root / "schemas"),
         "messages": messages_id(gold, schemas),
-        "limits": [PROMPT_AND_REPLY_TOKENS, REPLY_TOKENS],
+        "limits": [PROMPT_AND_REPLY_TOKENS, REPLY_TOKENS, QUESTION_LETTERS],
         "cards": cards_in_use(),
     }
     notes_file, outputs = folder / f"{name}.run.json", folder / f"{name}.jsonl"

@@ -193,7 +193,7 @@ All were listed as Apache 2.0 when checked. Confirm on each official model page 
 | **Small model trained on varied field lists** | Our model |
 | Large model, untrained, with the same examples | The target to approach |
 
-The examples come from training business types only. All five use forced-valid JSON, so the comparison is about understanding and not formatting. The two trained versions use the same number of training messages.
+The examples come from training business types only. All five use forced-valid JSON, so the comparison is about understanding and not formatting. The question to the customer can be at most 150 characters: in a trial, the untrained small model got stuck repeating one word and lost its whole reply. The two trained versions use the same number of training messages.
 
 Existing projects are compared only on the business type each was built for. Testing them on others would be unfair.
 

@@ -268,9 +268,10 @@ def test_a_card_we_cannot_measure_is_not_called_the_processor(tmp_path, fake_too
     assert notes_from(tmp_path)["cards"] == ["unknown graphics card"]
 
 
-def test_a_run_never_mixes_two_reply_limits(tmp_path, monkeypatch):
+@pytest.mark.parametrize("limit", ["REPLY_TOKENS", "QUESTION_LETTERS"])
+def test_a_run_never_mixes_two_reply_limits(tmp_path, monkeypatch, limit):
     start(tmp_path, FakeModel(RIGHT))
-    monkeypatch.setattr(predict, "REPLY_TOKENS", 20)
+    monkeypatch.setattr(predict, limit, 20)
     with pytest.raises(ValueError, match="limits"):
         run(refuse_to_load, "small", GOLD, tmp_path, SCHEMAS, ROOT)
 
