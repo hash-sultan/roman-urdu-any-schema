@@ -6,7 +6,7 @@
 
 **Architecture:** One prompt describes the task. One program sends it to a model with each development message, forces the reply into valid JSON and saves it. The stage 1 scorer marks the replies. A short Kaggle notebook runs these programs on free graphics cards (GPUs).
 
-**Tech Stack:** Python 3.11 or newer, the code from stages 1 and 2, and `llama-cpp-python==0.3.38` for running models. pytest never needs a model.
+**Tech Stack:** Python 3.11 or newer, the code from stages 1 and 2, and `llama-cpp-python==0.3.37` for running models. pytest never needs a model.
 
 **Spec:** [DESIGN.md](../../../DESIGN.md), mainly sections 5, 8, 9, 10 and 12.
 
@@ -211,7 +211,7 @@ def test_a_wrong_example_is_refused(tmp_path):
 **In simple terms:** send each message to a model and save exactly what it said, with enough notes to repeat the run.
 
 **Files:**
-- Create: `src/predict.py`, `tests/test_predict.py`, `requirements-model.txt` (`llama-cpp-python==0.3.38`, `huggingface-hub`, both with exact versions)
+- Create: `src/predict.py`, `tests/test_predict.py`, `requirements-model.txt` (`llama-cpp-python==0.3.37`, `huggingface-hub`, both with exact versions)
 
 **Interfaces:**
 - Consumes: `build_messages`, `load_examples`, `prompt_id`, `answer_json_schema`, `find_schema`
@@ -322,7 +322,7 @@ def test_systems_run_on_different_messages_are_not_compared(tmp_path):
 **The cells, in order**
 1. Show the graphics cards with `nvidia-smi`.
 2. Clone the public repository at a chosen commit.
-3. Build `llama-cpp-python` for these cards and save the built file. Attach that file to a later session, and this cell uses it instead of building again.
+3. Install the ready-built `llama-cpp-python` for NVIDIA cards. We first planned to build it on Kaggle, but the build failed there. The ready-built files stop at version 0.3.37, so we use that instead of 0.3.38.
 4. **Trial:** run all three systems on the four hand-made messages.
 5. **Real run:** run all three on `data/dev.jsonl`. It stops with a clear message if that file doesn't exist yet.
 6. Write the report and zip `results/stage3` for download.
