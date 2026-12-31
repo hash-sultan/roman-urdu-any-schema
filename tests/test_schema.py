@@ -165,3 +165,10 @@ def test_each_label_rule_works_alone(message, answer, expected):
 
 def test_the_reply_fills_in_the_form_before_judging_it():
     assert list(answer_json_schema(REPAIR)["properties"]) == ["data", "missing", "status", "question"]
+
+
+@pytest.mark.parametrize("length, allowed", [(150, True), (151, False)])
+def test_a_question_can_only_be_so_long(length, allowed):
+    """A small model once repeated one word until its whole reply was cut off."""
+    answer = {**REPAIR_OK, "question": "ا" * length}
+    assert (shape_problems(REPAIR, answer) == []) is allowed

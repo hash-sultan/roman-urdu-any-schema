@@ -68,6 +68,8 @@ You don't need to say which fields are missing. The page works that out from the
 |---|---|
 | The message doesn't mention it | Empty |
 | The words don't tell the business what it needs, such as "wohi address", or "mujhe" where a name is needed | Empty |
+| A word that names the kind of thing, such as "mobile" or "laptop" for a device | Copy it. We don't need the brand |
+| A word that only points at something, such as "yeh" or "wohi wala" | Empty |
 | An item in a list that doesn't say what it is, such as "do cheezein bhej dein" | Leave the whole item out |
 
 ## Two fair answers

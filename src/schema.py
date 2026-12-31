@@ -17,6 +17,7 @@ from jsonschema import Draft202012Validator
 
 FIELD_TYPES = ("text", "number", "choice", "list")
 STATUSES = ("complete", "needs_info", "not_a_request")
+QUESTION_LETTERS = 150  # the longest question a reply may ask
 
 
 def load_schema(path: Path) -> dict:
@@ -79,12 +80,15 @@ def answer_json_schema(schema: dict) -> dict:
 
     Models write the parts in this order. The form comes first, so a model has
     filled it in before it says whether anything is missing.
+
+    The question has a length limit, because a small model can get stuck on one
+    word and lose its whole reply. We don't mark the question's wording.
     """
     return _object({
         "data": _object({name: _value(field) for name, field in schema.items()}),
         "missing": {"type": "array", "items": {"enum": list(schema)}},
         "status": {"enum": list(STATUSES)},
-        "question": {"type": ["string", "null"]},
+        "question": {"anyOf": [{"type": "string", "maxLength": QUESTION_LETTERS}, {"type": "null"}]},
     })
 
 

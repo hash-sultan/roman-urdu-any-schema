@@ -21,7 +21,7 @@ def save_run(folder, name, outputs, **changes):
     (folder / f"{name}.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows))
     notes = {
         "system": name, "repo": "someone/model", "file": "model.gguf", "revision": "abc",
-        "tool": "tool 1.0", "instructions": "same", "limits": [4096, 600],
+        "tool": "tool 1.0", "instructions": "same", "limits": [4096, 600, 150],
         "messages": messages_id(GOLD, SCHEMAS), "cards": ["Tesla T4"] * 2,
         "prompt": "with examples" if SYSTEMS[name].examples else "same",
         "memory_mb": 2000, "commits": ["abc", "def"], **changes,

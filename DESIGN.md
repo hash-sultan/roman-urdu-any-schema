@@ -161,7 +161,7 @@ Include about 25% with missing details and 10% unrelated messages.
 |---|---|---|
 | Model to train | Qwen3-1.7B | Munshi and the tailor project use it, so comparisons are fairer |
 | Second training run | Qwen3.5-2B | Checks whether a newer base helps. Only if time allows |
-| Large model for comparison | Qwen3.5-27B, compressed to 4-bit (16.7 GB) | Should fit across Kaggle's two GPUs, but this must be tested. The official 4-bit version is 30.3 GB, too big to leave room for working |
+| Large model for comparison | Qwen3.5-27B, compressed to 4-bit (16.7 GB) | Fits across Kaggle's two GPUs, using 17.7 GB in a trial on 31 December 2026. The official 4-bit version is 30.3 GB, too big to leave room for working |
 | Message writer | A large Gemma 4 model | A different family from the comparison model, so neither has an unfair link to the data |
 
 All were listed as Apache 2.0 when checked. Confirm on each official model page before use, because the published model depends on it.
@@ -193,7 +193,7 @@ All were listed as Apache 2.0 when checked. Confirm on each official model page 
 | **Small model trained on varied field lists** | Our model |
 | Large model, untrained, with the same examples | The target to approach |
 
-The examples come from training business types only. All five use forced-valid JSON, so the comparison is about understanding and not formatting. The two trained versions use the same number of training messages.
+The examples come from training business types only. All five use forced-valid JSON, so the comparison is about understanding and not formatting. The question to the customer can be at most 150 characters: in a trial, the untrained small model got stuck repeating one word and lost its whole reply. The two trained versions use the same number of training messages.
 
 Existing projects are compared only on the business type each was built for. Testing them on others would be unfair.
 
